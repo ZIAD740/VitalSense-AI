@@ -1,0 +1,46 @@
+# Original and extracted datasets
+/Data/
+/Working_Data/
+
+# Generated features and results
+/features/
+/results/
+
+# Python virtual environment
+/.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Dataset archives and media files
+*.zip
+*.rar
+*.7z
+*.avi
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.crdownload
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Temporary files
+*.tmp
+*.log
+
+# Operating system files
+Thumbs.db
+desktop.ini
+.DS_Store
