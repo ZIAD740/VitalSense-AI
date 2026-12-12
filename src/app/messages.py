@@ -9,8 +9,8 @@ from __future__ import annotations
 from . import contract as c
 
 _VIDEO = {
-    c.INVALID_FILE: "We couldn't read this video. Please record it again and re-upload.",
-    c.UNSUPPORTED_FORMAT: "This file type isn't supported. Please upload an MP4, MOV or AVI video.",
+    c.INVALID_FILE: "We couldn't read this video. Please record it again.",
+    c.UNSUPPORTED_FORMAT: "This file type isn't supported. Please use an MP4, MOV, AVI or WebM video.",
     c.TOO_SHORT: "The video is too short. Please record at least 40 seconds.",
     c.TOO_LARGE: "The video file is too large (max 200 MB). Try a lower camera resolution.",
     c.NO_FACE: "We couldn't find your face clearly. Face the camera, keep your whole face in frame and try again.",

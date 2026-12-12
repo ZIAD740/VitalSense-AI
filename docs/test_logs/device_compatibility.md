@@ -6,7 +6,7 @@ Server-side timing comes from `scripts/benchmark_latency.py`.
 
 Engines used: video = `MOCK / real @ commit ____`, voice = `MOCK / real @ commit ____`
 
-| # | Date | Tester | Device / OS | Browser + version | Connection (localhost / Wi-Fi / HTTPS host) | Gallery video upload works | MP4 / MOV / AVI accepted | Audio upload works | In-browser recording works | Mic permission: deny → message clear | End-to-end video (s) | End-to-end voice (s) | Notes |
+| # | Date | Tester | Device / OS | Browser + version | Connection (localhost / Wi-Fi / HTTPS host) | Gallery video upload works | MP4 / MOV / AVI accepted | Audio upload works | Live check (camera + mic) works | Mic permission: deny → message clear | End-to-end video (s) | End-to-end voice (s) | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | | | Windows laptop | Chrome | localhost | | | | | | | | |
 | 2 | | | Android phone | Chrome | Wi-Fi | | | | n/a over HTTP | | | | |

@@ -97,13 +97,31 @@ need to return it.
 
 | | Video | Voice |
 |---|---|---|
-| Extensions | `.mp4`, `.mov`, `.avi` | `.wav`, `.m4a`, `.mp3` |
+| Extensions | `.mp4`, `.mov`, `.avi`, `.webm` | `.wav`, `.m4a`, `.mp3` |
 | Max size | 200 MB | 10 MB |
 | Min duration | 40 s (engine checks) | 2 s |
 | Max duration | 90 s (engine checks) | 15 s |
 
 The app checks extension, file signature (magic bytes) and size for both, and duration for
 WAV. Video and compressed-audio duration are checked by the engines (`TOO_SHORT`).
+
+### 5.1 Live check recordings (added 12 Dec 2026)
+
+The app's **Live check** tab records in the browser and sends the same two calls:
+
+- **Video:** 40 s of face video, no audio track, about 640×480, ~1.5 Mbit/s.
+  Chrome/Android sends **WebM (VP8)**; iPhone Safari sends **MP4 (H.264)**.
+  Browser recordings often have a **variable frame rate** and WebM files from Chrome may
+  carry **no duration or frame count in the header**. The video engine should therefore
+  take each frame's timestamp (`cv2.CAP_PROP_POS_MSEC`) instead of assuming
+  `frame_index / fps`, and count frames by reading rather than from `CAP_PROP_FRAME_COUNT`.
+  Ziad: please confirm OpenCV decodes a WebM sample on your machine.
+- **Voice:** recorded right after the video, the person reads the fixed sentence for 5 s.
+  The browser converts it to **16 kHz mono 16-bit WAV** before sending, so the voice engine
+  always receives `.wav` from this tab.
+
+The person is told to stay silent and still during the video part, because talking moves
+the face and spoils the pulse signal.
 
 ## 6. Handoff package per engine release
 

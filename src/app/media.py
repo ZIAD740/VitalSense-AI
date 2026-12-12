@@ -32,7 +32,7 @@ class Limits:
 
 
 LIMITS = {
-    c.VIDEO: Limits((".mp4", ".mov", ".avi"), 200 * 1024 * 1024),
+    c.VIDEO: Limits((".mp4", ".mov", ".avi", ".webm"), 200 * 1024 * 1024),
     c.VOICE: Limits((".wav", ".m4a", ".mp3"), 10 * 1024 * 1024, 2.0, 15.0),
 }
 
@@ -51,6 +51,8 @@ def _signature_matches(ext: str, head: bytes) -> bool:
         return head[:4] == b"RIFF" and head[8:12] == b"WAVE"
     if ext == ".avi":
         return head[:4] == b"RIFF" and head[8:12] == b"AVI "
+    if ext == ".webm":  # EBML header (browser recordings from Chrome / Android)
+        return head[:4] == b"\x1a\x45\xdf\xa3"
     if ext in (".mp4", ".mov", ".m4a"):
         return head[4:8] in (b"ftyp", b"moov", b"mdat", b"free", b"wide")
     if ext == ".mp3":

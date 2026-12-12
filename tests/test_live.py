@@ -1,0 +1,72 @@
+"""Live camera check: payload decoding, WebM support, independence, deletion."""
+
+from __future__ import annotations
+
+import base64
+
+import pytest
+
+from src.app import contract as c
+from src.app import live, media, mocks
+
+FAKE_WEBM = b"\x1a\x45\xdf\xa3" + b"\x00" * 400
+
+
+@pytest.fixture(autouse=True)
+def isolated(tmp_path, monkeypatch):
+    monkeypatch.setattr(media, "JOB_DIR", tmp_path / "jobs")
+    monkeypatch.setattr(mocks, "MOCK_DELAY_S", {c.VIDEO: 0, c.VOICE: 0})
+    return tmp_path / "jobs"
+
+
+def payload(video=FAKE_WEBM, audio=None, ext="webm", **extra):
+    audio = mocks.make_wav(4) if audio is None else audio
+    p = {"id": "abc", "video_ext": ext,
+         "video_b64": base64.b64encode(video).decode(),
+         "audio_b64": base64.b64encode(audio).decode()}
+    p.update(extra)
+    return p
+
+
+def test_webm_signature():
+    assert media.validate(c.VIDEO, "live.webm", FAKE_WEBM).ok
+    assert media.validate(c.VIDEO, "live.webm", b"RIFF" + b"\x00" * 50).error_code == c.UNSUPPORTED_FORMAT
+
+
+@pytest.mark.parametrize("bad", [None, {}, {"video_b64": "x"}, "text", []])
+def test_decode_ignores_non_payloads(bad):
+    assert live.decode(bad) is None
+
+
+def test_decode_unknown_extension_falls_back_to_webm():
+    rec = live.decode(payload(ext="../../evil"))
+    assert rec.video_name == "live.webm"
+
+
+def test_live_success_gives_both_results(isolated):
+    results = live.analyse(live.decode(payload()))
+    assert results[c.VIDEO]["status"] == c.SUCCESS
+    assert results[c.VOICE]["status"] == c.SUCCESS
+    assert all(r["raw_media_deleted"] for r in results.values())
+    assert not isolated.exists() or not list(isolated.iterdir())
+
+
+def test_corrupt_base64_is_invalid_file_not_crash():
+    rec = live.decode({"id": "x", "video_b64": "%%%not base64", "audio_b64": "@@"})
+    results = live.analyse(rec)
+    assert results[c.VIDEO]["error_code"] == c.INVALID_FILE
+    assert results[c.VOICE]["error_code"] == c.INVALID_FILE
+
+
+@pytest.mark.parametrize("video_s,voice_s", [("crash", "success"), ("success", "crash")])
+def test_live_workflows_independent(video_s, voice_s):
+    results = live.analyse(live.decode(payload()), {c.VIDEO: video_s, c.VOICE: voice_s})
+    good, bad = (c.VOICE, c.VIDEO) if video_s == "crash" else (c.VIDEO, c.VOICE)
+    assert results[good]["status"] == c.SUCCESS
+    assert results[bad]["error_code"] == c.PROCESSING_ERROR
+
+
+def test_silent_voice_does_not_block_heart_rate():
+    results = live.analyse(live.decode(payload(audio=mocks.make_wav(4, amplitude=0.0))))
+    assert results[c.VOICE]["error_code"] == c.SILENT_AUDIO
+    assert results[c.VIDEO]["status"] == c.SUCCESS

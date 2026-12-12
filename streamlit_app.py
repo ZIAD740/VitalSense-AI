@@ -15,12 +15,26 @@ import os
 import streamlit as st
 
 from src.app import contract as c
-from src.app import engines, history, media, messages, mocks
+from src.app import engines, history, live, media, messages, mocks
 
 st.set_page_config(page_title="VitalSense AI", page_icon="💓", layout="centered")
 
 # Remove media left over by an interrupted job (R7) on every rerun.
 media.sweep_stale()
+
+
+@st.cache_resource
+def _warm_up_charts() -> bool:
+    """Import the chart libraries once per server process in the background, so the
+    first result card doesn't stall for ~15 s while they load."""
+    import threading
+
+    threading.Thread(target=lambda: (__import__("pandas"), __import__("altair")),
+                     daemon=True).start()
+    return True
+
+
+_warm_up_charts()
 
 DEV_MODE = os.environ.get("VITALSENSE_DEV", "1") == "1"
 
@@ -47,6 +61,8 @@ def _state_defaults() -> None:
         st.session_state.setdefault(f"{kind}_nonce", 0)
     st.session_state.setdefault("mic_consent", False)
     st.session_state.setdefault("history", [])
+    st.session_state.setdefault("live_nonce", 0)
+    st.session_state.setdefault("live_consent", False)
 
 
 _state_defaults()
@@ -99,11 +115,34 @@ def analyze(kind: str, upload) -> None:
         status.update(label="Done" if result["status"] == c.SUCCESS else "Finished",
                       state="complete" if result["status"] == c.SUCCESS else "error")
     del data
+    store(kind, result)
+    # New widget key releases the uploaded bytes from the session (privacy).
+    st.session_state[f"{kind}_nonce"] += 1
+    st.rerun()
+
+
+def store(kind: str, result: dict) -> None:
+    """Keep only the derived result in the session."""
     result.pop("message", None)  # technical detail is for logs, not the session
     st.session_state[f"{kind}_result"] = result
     st.session_state.history = history.add(st.session_state.history, kind, result)
-    # New widget key releases the uploaded bytes from the session (privacy).
-    st.session_state[f"{kind}_nonce"] += 1
+
+
+def analyze_live(payload) -> None:
+    """Analyse one live recording: video and voice run separately (R4)."""
+    rec = live.decode(payload)
+    # New component key drops the recording from the session straight away (privacy).
+    st.session_state.live_nonce += 1
+    if rec is None:
+        return
+    with st.status("Analysing your recording…", expanded=False) as status:
+        results = live.analyse(rec, scenario)
+        ok = all(r["status"] == c.SUCCESS for r in results.values())
+        status.update(label="Done" if ok else "Finished",
+                      state="complete" if ok else "error")
+    del rec, payload
+    for kind, result in results.items():
+        store(kind, result)
     st.rerun()
 
 
@@ -150,7 +189,34 @@ def voice_card(result: dict) -> None:
                "(Neutral, Happy, Sad or Angry). It does not describe your mood or health.")
 
 
-video_tab, voice_tab = st.tabs(["🎥  Heart rate (video)", "🎙️  Vocal expression (voice)"])
+live_tab, video_tab, voice_tab = st.tabs(
+    ["📷  Live check", "🎥  Upload video", "🎙️  Voice"])
+
+# ---------- live camera workflow ----------
+with live_tab:
+    st.markdown(
+        f"One guided recording in your browser, about **{live.VIDEO_SECONDS + live.VOICE_SECONDS + 3} seconds**:\n\n"
+        f"1. **{live.VIDEO_SECONDS} s still and quiet** with your face in the oval → heart rate.\n"
+        f"2. **{live.VOICE_SECONDS} s speaking** one sentence → vocal expression.\n\n"
+        "Sit facing a window or lamp and rest the phone on something steady. "
+        "Talking moves your face, so stay silent in the first part."
+    )
+    st.session_state.live_consent = st.checkbox(
+        "I agree to record my face and voice for this analysis. The recording is deleted afterwards.",
+        value=st.session_state.live_consent, key="live_consent_box",
+    )
+    if st.session_state.live_consent:
+        st.caption("Your browser will ask to use the camera and microphone. "
+                   "If you say no, you can still use the upload tabs.")
+        payload = live.recorder(key=f"live_rec_{st.session_state.live_nonce}")
+        if payload:
+            analyze_live(payload)
+    else:
+        st.caption("Nothing is recorded until you tick the box above.")
+    if st.session_state.video_result:
+        video_card(st.session_state.video_result)
+    if st.session_state.voice_result:
+        voice_card(st.session_state.voice_result)
 
 # ---------- video workflow ----------
 with video_tab:
@@ -159,10 +225,10 @@ with video_tab:
             "1. Record a **40-second** video of your face with your phone's camera app.\n"
             "2. Face a window or lamp so the light is **even on your face**.\n"
             "3. Rest the phone on a surface, keep your **whole face in frame**, and stay still.\n"
-            "4. Upload it below (MP4, MOV or AVI). Your original video is not changed."
+            "4. Upload it below (MP4, MOV, AVI or WebM). Your original video is not changed."
         )
     upload = st.file_uploader(
-        "Choose a face video", type=["mp4", "mov", "avi"],
+        "Choose a face video", type=["mp4", "mov", "avi", "webm"],
         key=f"video_upload_{st.session_state.video_nonce}",
         help="Video is uploaded only for this analysis and deleted afterwards.",
     )
