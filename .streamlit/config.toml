@@ -1,0 +1,12 @@
+[server]
+# MB; keep in step with media.LIMITS (video 200 MB)
+maxUploadSize = 200
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#2b7a8c"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#eef4f6"
+textColor = "#16384a"

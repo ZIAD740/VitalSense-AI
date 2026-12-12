@@ -21,3 +21,6 @@ ruff==0.17.6
 scipy==1.18.1
 tqdm==4.70.1
 tzdata==2026.6
+
+# Streamlit app (Hagar)
+streamlit>=1.40

@@ -1,6 +1,13 @@
 # VitalSense-AI
 AI-based video and voice health monitoring using computer vision, signal processing, and machine learning.
 
+## Web app (Streamlit)
+
+Run: `python -m pip install -r requirements.txt` then `python -m streamlit run streamlit_app.py`.
+Tests: `python -m pytest -q`. Details: [docs/app.md](docs/app.md) · engine contract:
+[docs/interface_contract.md](docs/interface_contract.md) · hosting and phone use:
+[docs/deployment.md](docs/deployment.md).
+
 ## YuNet Model License
 
 MIT License

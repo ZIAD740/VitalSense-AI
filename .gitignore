@@ -44,3 +44,8 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+# App additions (Hagar)
+*.m4a
+.streamlit/secrets.toml
+*.docx
+*.pdf
