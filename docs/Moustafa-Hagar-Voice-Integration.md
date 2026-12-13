@@ -1,0 +1,186 @@
+# Moustafa–Hagar Voice Integration Checklist
+
+**Project:** VitalSense AI  
+**Purpose:** Coordinate the Voice AI engine with the Streamlit application and shared backend  
+**Status:** Pending agreement before implementation  
+**Owners:** Moustafa Ibrahim — Voice AI and backend support; Hagar — Streamlit and shared backend
+
+## How to use this document
+
+Moustafa and Hagar should agree on the open decisions before implementation starts. Once a decision is confirmed, update this file and check the related box. Shared contract changes should be agreed by both owners before code is changed.
+
+The detailed engineering plan is available in [Moustafa.md](Moustafa.md).
+
+## Message for Hagar
+
+Hi Hagar,
+
+I completed the Voice engineering analysis and documented the plan in `docs/Moustafa.md`.
+
+Before I start implementing `src/voice`, I want to confirm the integration contract with you:
+
+1. Should the first release support browser-recorded 16 kHz mono WAV only?
+2. What minimum/maximum audio duration and file size should we use?
+3. Should unreliable audio return `status="rejected"` with `quality="low"`?
+4. Can we use the error codes `INVALID_FILE`, `UNSUPPORTED_FORMAT`, `TOO_SHORT`, `SILENT_AUDIO`, `LOW_SIGNAL_QUALITY`, and `PROCESSING_ERROR`?
+5. Will the application create and delete temporary files while the Voice engine only reads them?
+6. Should confidence probabilities remain excluded until calibration is completed?
+7. Is your Streamlit branch available, and should I use `feature/voice-engine` for the Voice implementation?
+
+My proposed first milestone is a standalone WAV baseline engine with cached model loading, no training during inference, honest failure states, and independent tests. After you confirm the contract, I will implement it and provide a smoke-test handoff package.
+
+## Proposed integration contract
+
+### Ownership
+
+| Area | Owner | Boundary |
+|---|---|---|
+| Streamlit pages and user workflow | Hagar | Capture/upload controls, user messages and result display |
+| Temporary-file lifecycle | Hagar | Create unique temporary files, pass paths to engines, delete files after processing |
+| Voice decoding and preprocessing | Moustafa | Read the supplied path; do not delete, rename or move it |
+| Voice quality assessment | Moustafa | Return `rejected` when audio is not reliable enough |
+| Voice feature extraction and model inference | Moustafa | Standalone Python code; no Streamlit import; no training during inference |
+| Shared result/status mapping | Hagar + Moustafa | Agree field names and user-facing mappings together |
+| Biomedical/health wording review | Tala | Review non-diagnostic wording and limitations where needed |
+
+### Function
+
+```python
+from src.voice import analyze_voice
+
+result = analyze_voice(audio_path)
+```
+
+The engine receives one readable local file path and returns a dictionary. It must not open a window, write next to the input, depend on a personal path, require the RAVDESS dataset, or require ground-truth labels during inference.
+
+### Result schema
+
+Successful result:
+
+```python
+{
+    "status": "success",
+    "expression": "Happy",
+    "quality": "acceptable",
+    "processing_time_s": 0.8,
+    "error_code": None,
+    "message": None,
+}
+```
+
+Rejected or error result:
+
+```python
+{
+    "status": "rejected",  # or "error"
+    "expression": None,
+    "quality": "low",      # or None when analysis did not start
+    "processing_time_s": 0.2,
+    "error_code": "SILENT_AUDIO",
+    "message": "Audio level is too low for reliable analysis.",
+}
+```
+
+The `message` is for technical logs. Hagar owns the user-facing wording and should not display stack traces or private file paths.
+
+### Proposed statuses and error codes
+
+| Status | Error code | Meaning |
+|---|---|---|
+| `success` | `null` | A supported expression was produced from acceptable audio |
+| `rejected` | `TOO_SHORT` | The file is readable but shorter than the agreed minimum |
+| `rejected` | `SILENT_AUDIO` | Audio is silent or nearly silent |
+| `rejected` | `LOW_SIGNAL_QUALITY` | Audio quality is too poor for a reliable result |
+| `error` | `INVALID_FILE` | Empty, corrupt, truncated or undecodable file |
+| `error` | `UNSUPPORTED_FORMAT` | Format is not tested and supported by the release |
+| `error` | `PROCESSING_ERROR` | Unexpected engine failure mapped by the application |
+
+These names are proposed and must be confirmed before implementation.
+
+## Decisions to confirm
+
+| ID | Decision | Proposed default | Hagar's decision | Status |
+|---|---|---|---|---|
+| D1 | First supported format | Browser-recorded 16 kHz mono 16-bit PCM WAV |  | ☐ Open |
+| D2 | Minimum duration | Confirm from the actual capture workflow; reject shorter input |  | ☐ Open |
+| D3 | Maximum duration | Confirm application upload limit and engine limit |  | ☐ Open |
+| D4 | Maximum file size | Confirm Streamlit/upload limit |  | ☐ Open |
+| D5 | Compressed audio | Do not claim MP3/M4A until decoder tests pass |  | ☐ Open |
+| D6 | Quality failure | Return `rejected`, `quality="low"`, `expression=None` |  | ☐ Open |
+| D7 | Confidence | Do not return uncalibrated probabilities |  | ☐ Open |
+| D8 | Input lifecycle | Hagar creates/deletes temporary files; Moustafa only reads |  | ☐ Open |
+| D9 | Model loading | Load once per process; never train in inference |  | ☐ Open |
+| D10 | Voice branch | `feature/voice-engine` recommended |  | ☐ Open |
+| D11 | Streamlit branch | Use Hagar's existing branch when its ref is available |  | ☐ Open |
+| D12 | Timing boundary | Measure engine time separately from upload/UI/network time |  | ☐ Open |
+
+## Integration sequence
+
+### Step 1 — Contract agreement
+
+- [ ] Hagar reviews this document.
+- [ ] Moustafa and Hagar agree on D1–D12.
+- [ ] Final error codes and result fields are frozen.
+- [ ] Branch names and shared-file ownership are confirmed.
+
+### Step 2 — Standalone Voice baseline
+
+- [ ] Moustafa creates the agreed Voice feature branch from the latest `main`.
+- [ ] Moustafa implements `src/voice` for the first supported WAV format.
+- [ ] The model is loaded once per process.
+- [ ] Inference never trains and never imports Streamlit.
+- [ ] Valid audio returns one of `Neutral`, `Happy`, `Sad`, or `Angry`.
+- [ ] Invalid, silent, short and low-quality audio returns an honest rejection/error.
+- [ ] Moustafa provides a smoke test, model metadata, dependency versions and timing results.
+
+### Step 3 — Hagar integration
+
+- [ ] Hagar passes a unique temporary local path to `analyze_voice`.
+- [ ] Hagar maps engine statuses to user-facing messages.
+- [ ] The Voice result card displays the output as an audio-expression classification, not a diagnosis.
+- [ ] No uncalibrated confidence probability is displayed.
+- [ ] Voice failure does not erase a successful Video result.
+- [ ] Video failure does not erase a successful Voice result.
+- [ ] Temporary media is deleted after success, rejection, exception and cancellation.
+
+### Step 4 — Joint verification
+
+- [ ] Valid WAV smoke test passes on Hagar's environment.
+- [ ] Silent fixture returns `SILENT_AUDIO`.
+- [ ] Short fixture returns `TOO_SHORT`.
+- [ ] Corrupt fixture returns `INVALID_FILE`.
+- [ ] Unsupported format returns `UNSUPPORTED_FORMAT`.
+- [ ] Repeated calls confirm model caching and no training during inference.
+- [ ] Engine time and end-to-end application time are recorded separately.
+- [ ] Any claimed MP3/M4A support has a real decoder test and permitted fixture.
+
+## Communication and change rules
+
+- Moustafa owns Voice algorithm and model changes.
+- Hagar owns Streamlit UI, shared session state and temporary-file lifecycle.
+- Neither owner changes the other's algorithm or contract fields without agreement.
+- Shared changes should be small, reviewable commits with test evidence.
+- Do not commit RAVDESS data, participant media, secrets or personal paths.
+- If a contract change is needed, update this document first, agree on it, then modify code.
+
+## Handoff package from Moustafa to Hagar
+
+- [ ] Voice branch and commit ID.
+- [ ] `analyze_voice(path)` usage example.
+- [ ] Supported-format and duration matrix.
+- [ ] Error/status definitions.
+- [ ] Model artifact/config/checksum and license/source information.
+- [ ] Runtime dependency versions.
+- [ ] One permitted smoke-test input or fixture instructions.
+- [ ] Unit/integration test results.
+- [ ] Warm/cold timing and memory benchmark.
+- [ ] Known limitations and unsupported claims.
+
+## Sign-off
+
+| Owner | Name | Date | Signature/confirmation |
+|---|---|---|---|
+| Voice AI and backend support | Moustafa Ibrahim |  |  |
+| Streamlit and shared backend | Hagar |  |  |
+
+**Current decision:** Implementation should remain paused until the open decisions above are confirmed.
