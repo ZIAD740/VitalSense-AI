@@ -117,24 +117,24 @@ These names are proposed and must be confirmed before implementation.
 
 | ID | Decision | Proposed default | Hagar's decision | Status |
 |---|---|---|---|---|
-| D1 | First supported format | Browser-recorded 16 kHz mono 16-bit PCM WAV |  | ☐ Open |
-| D2 | Minimum duration | Confirm from the actual capture workflow; reject shorter input |  | ☐ Open |
-| D3 | Maximum duration | Confirm application upload limit and engine limit |  | ☐ Open |
-| D4 | Maximum file size | Confirm Streamlit/upload limit |  | ☐ Open |
-| D5 | Compressed audio | Do not claim MP3/M4A until decoder tests pass |  | ☐ Open |
-| D6 | Quality failure | Return `rejected`, `quality="low"`, `expression=None` |  | ☐ Open |
-| D7 | Confidence | Do not return uncalibrated probabilities |  | ☐ Open |
-| D8 | Input lifecycle | Hagar creates/deletes temporary files; Moustafa only reads |  | ☐ Open |
-| D9 | Model loading | Load once per process; never train in inference |  | ☐ Open |
-| D10 | Voice branch | `feature/voice-engine` recommended |  | ☐ Open |
-| D11 | Streamlit branch | Use Hagar's existing branch when its ref is available |  | ☐ Open |
-| D12 | Timing boundary | Measure engine time separately from upload/UI/network time |  | ☐ Open |
+| D1 | First supported format | 16 kHz mono, 16-bit PCM WAV only for the first release; this matches the 5-second browser recording. M4A/MP3 stay unsupported until decoder tests pass. |  | Hagar decided; Moustafa confirmation pending |
+| D2 | Minimum duration | 2 seconds minimum for uploaded WAV; the Live check produces a fixed 5-second voice clip. |  | Hagar decided; Moustafa confirmation pending |
+| D3 | Maximum duration | 15 seconds maximum for uploaded voice clips. |  | Hagar decided; Moustafa confirmation pending |
+| D4 | Maximum file size | 10 MB maximum per voice upload. |  | Hagar decided; Moustafa confirmation pending |
+| D5 | Compressed audio | Do not claim or process MP3/M4A in the first release; support them only after decoder and fixture tests pass. |  | Hagar decided; Moustafa confirmation pending |
+| D6 | Quality failure | Yes: return status=rejected, quality=low, expression=null for unreliable audio. Use error with expression=null for invalid/unsupported input. |  | Hagar decided; Moustafa confirmation pending |
+| D7 | Confidence | Yes: omit confidence probabilities until calibrated with actor-disjoint validation. |  | Hagar decided; Moustafa confirmation pending |
+| D8 | Input lifecycle | Yes: Hagar's app creates and deletes temporary files; the engine reads the supplied path only. |  | Hagar decided; Moustafa confirmation pending |
+| D9 | Model loading | Yes: load the trusted model once per process; never train during inference. |  | Hagar decided; Moustafa confirmation pending |
+| D10 | Voice branch | Use the existing feature/voice-engine branch for Moustafa's standalone engine. |  | Hagar decided; Moustafa confirmation pending |
+| D11 | Streamlit branch | Integrate into Hagar's existing feature/streamlit-app branch after the standalone voice engine and contract are confirmed; keep video and voice calls independent. |  | Hagar decided; Moustafa confirmation pending |
+| D12 | Timing boundary | Record engine-only processing_time_s separately from app total_time_s (upload/UI plus validation, execution and cleanup). |  | Hagar decided; Moustafa confirmation pending |
 
 ## Integration sequence
 
 ### Step 1 — Contract agreement
 
-- [ ] Hagar reviews this document.
+- [x] Hagar reviews this document.
 - [ ] Moustafa and Hagar agree on D1–D12.
 - [ ] Final error codes and result fields are frozen.
 - [ ] Branch names and shared-file ownership are confirmed.
@@ -199,4 +199,4 @@ These names are proposed and must be confirmed before implementation.
 | Voice AI and backend support | Moustafa Ibrahim |  |  |
 | Streamlit and shared backend | Hagar |  |  |
 
-**Current decision:** Implementation should remain paused until the open decisions above are confirmed.
+**Hagar's decisions (13 December 2026):** D1–D12 are answered above, based on the existing Streamlit branch and its interface contract. Moustafa's confirmation is still required for the shared contract. Keep implementation and the joint integration sign-off pending until he confirms; the real Voice engine and model are not yet in the repository.
