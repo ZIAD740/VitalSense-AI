@@ -1,0 +1,33 @@
+{
+  "engine": {
+    "method": "CHROM",
+    "setting": "M06"
+  },
+  "fft_resolution_bpm": 0.1,
+  "thresholds": {
+    "face_coverage_min": 0.9,
+    "snr_min_db": -3.0,
+    "chrom_pos_difference_max_bpm": 10.0,
+    "duration_min_s": 40.0
+  },
+  "error_codes": {
+    "duration": "TOO_SHORT",
+    "face_coverage": "NO_FACE",
+    "snr / agreement": "LOW_SIGNAL_QUALITY"
+  },
+  "development_range": {
+    "snr_db_min": -2.23715090480958,
+    "chrom_pos_difference_bpm_max": 7.400119390794956,
+    "face_coverage_min": 1.0
+  },
+  "development_result": {
+    "eligible_attempts": 25,
+    "accepted": 25,
+    "rejected": 0,
+    "coverage": 1.0,
+    "mae_bpm": 1.4839999091186338,
+    "errors_over_5_bpm": 1,
+    "errors_over_10_bpm": 1
+  },
+  "code_sha256": "bab6f96346327f53c568fc2940a21f43afe62cf8b8f7fe2ef657b1d6e48a9e1d"
+}
