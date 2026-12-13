@@ -1,0 +1,144 @@
+# Voice Engine Handoff Evidence
+
+**Owner:** Moustafa Ibrahim — Voice AI and Backend Support  
+**Branch:** `feature/voice-engine`  
+**Consumer:** Hagar's Streamlit/shared-backend branch  
+**Status:** Standalone handoff evidence documented; browser/device sign-off pending
+
+## 1. Purpose
+
+This document is the handoff record for the first standalone Voice engine release. It
+collects the information Hagar needs to invoke and verify the engine without importing
+Streamlit or the research dataset.
+
+The Voice engine is an academic expression-classification component. It is not a
+medical, clinical or mental-health diagnostic system.
+
+## 2. Public interface
+
+```python
+from src.voice import analyze_voice
+
+result = analyze_voice("recording.wav")
+```
+
+The function receives one readable local path and returns a plain Python dictionary with:
+
+```text
+status
+expression
+quality
+processing_time_s
+error_code
+message
+```
+
+The application owns temporary-file creation and deletion. The Voice engine only reads
+the supplied path and does not delete, move, rename or write beside it.
+
+## 3. Supported first-release input
+
+| Requirement | Current value | Evidence/status |
+|---|---:|---|
+| Container | WAV | Implemented and tested |
+| Encoding | 16-bit PCM | Implemented and tested |
+| Channels | Mono; stereo is mixed to mono | Implemented and tested |
+| Processing sample rate | 16 kHz | Implemented and tested |
+| Minimum duration | 2 seconds | Implemented and tested |
+| Maximum duration | 15 seconds | Implemented and tested |
+| Application upload limit | 10 MB | Application contract; verify in Hagar's deployment |
+| MP3/M4A | Unsupported | Must not be claimed in the first release |
+
+The browser Live check is expected to convert the recording to 16 kHz mono 16-bit PCM
+WAV before calling the engine.
+
+## 4. Model and feature artifact
+
+The deployed baseline uses the checked-in files:
+
+- `models/voice_model.joblib`
+- `models/voice_model_config.json`
+
+The model is a standardized, class-balanced RBF SVM with `C=10` and `gamma=scale`.
+The feature vector has 52 values: mean and standard deviation for 13 MFCC coefficients
+and their first temporal differences.
+
+The configuration records the research source as RAVDESS at
+`https://doi.org/10.5281/zenodo.1188976` and the dataset license as `CC BY-NC-SA 4.0`.
+The source and license refer to the research dataset; they do not automatically define
+redistribution rights for every generated model artifact. Confirm the final model
+redistribution policy before public deployment.
+
+## 5. Integrity and dependency evidence
+
+| Artifact | SHA-256 |
+|---|---|
+| `models/voice_model.joblib` | `4e08ef27db2ac4a0ede87d51a60c8c8aac0ac3b5ed2af6e79941612c4f332660` |
+| `models/voice_model_config.json` | `d420414e7af0cae446a262e9b1c07333a9f62fccb7bb21f3edcd31cde0211427` |
+
+The local isolated environment uses the pinned versions in `requirements.txt`, including
+`scikit-learn==1.9.1` and `joblib==1.6.0`. Hagar should run the application with the
+same dependency lock where possible.
+
+## 6. Verification evidence
+
+Commands run on 13 December 2026 from `feature/voice-engine`:
+
+```bash
+.venv/bin/python -m pytest -q
+.venv/bin/ruff check src tests scripts/benchmark_voice.py
+.venv/bin/python scripts/benchmark_voice.py
+/usr/bin/time -v .venv/bin/python scripts/benchmark_voice.py
+```
+
+Results:
+
+- Unit and real-model integration tests: `6 passed`.
+- Ruff: all checks passed.
+- Benchmark status: `success`.
+- Cold inference: approximately `0.912 s` in the latest timed run.
+- Warm mean inference: approximately `0.025 s` in the latest timed run.
+- Warm p95 inference: approximately `0.033 s` in the latest timed run.
+- Maximum resident set size: approximately `160,084 kB` for the complete benchmark process.
+
+The memory value includes the Python interpreter and imported numerical/ML libraries. It
+is not an isolated model-footprint measurement. Timing and memory will vary by operating
+system, CPU, Python build and deployment configuration.
+
+## 7. Expected failure behavior
+
+The engine must never fabricate an expression. Expected failures return a structured
+result with `expression=None`:
+
+| Condition | Status | Error code |
+|---|---|---|
+| Silent or nearly silent audio | `rejected` | `SILENT_AUDIO` |
+| Too-short readable audio | `rejected` | `TOO_SHORT` |
+| Unreliable quality | `rejected` | `LOW_SIGNAL_QUALITY` |
+| Empty, corrupt or truncated file | `error` | `INVALID_FILE` |
+| MP3, M4A or another unsupported format | `error` | `UNSUPPORTED_FORMAT` |
+| Unexpected processing failure | `error` | `PROCESSING_ERROR` |
+
+No uncalibrated confidence probability is returned.
+
+## 8. Hagar verification checklist
+
+- [ ] Pull the latest `feature/streamlit-app` changes.
+- [ ] Run the shared repository test suite in the application environment.
+- [ ] Upload a valid browser-recorded WAV and confirm a structured Voice result.
+- [ ] Test silent, short and corrupt WAV files.
+- [ ] Test MP3 and M4A rejection without claiming support.
+- [ ] Confirm temporary files are deleted after success, rejection and exception.
+- [ ] Confirm a Voice failure does not remove a successful Video result.
+- [ ] Measure application total time separately from engine `processing_time_s`.
+- [ ] Verify the deployed site and target browser/device recording flow.
+
+## 9. Remaining ownership and sign-off
+
+Moustafa owns Voice decoding, quality handling, feature extraction, model inference,
+standalone tests and Voice benchmarks. Hagar owns Streamlit capture/upload behavior,
+temporary-file lifecycle, user-facing messages, shared state and deployment verification.
+
+The handoff is technically ready for local integration verification. Final sign-off is
+pending browser/device testing, deployment checks and confirmation of model artifact
+redistribution policy.
