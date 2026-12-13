@@ -77,3 +77,22 @@ def analyse(rec: Recording, scenario: dict[str, str] | None = None) -> dict[str,
         c.VOICE: engines.run(c.VOICE, "live.wav", rec.audio,
                              mock_scenario=scenario.get(c.VOICE, "success")),
     }
+
+
+def analyse_payload(payload: Any,
+                    scenario: dict[str, str] | None = None) -> dict[str, dict]:
+    """Analyse one component payload and always return visible result states.
+
+    The Streamlit component can rerun with an incomplete value if the browser
+    recording is interrupted or its payload is malformed. Previously the UI
+    silently returned when the id was missing, leaving the user with no result
+    or explanation. Map that case to normal INVALID_FILE cards instead.
+    """
+    rec = decode(payload)
+    if rec is None:
+        message = "The browser recorder returned an incomplete recording."
+        return {
+            c.VIDEO: c.failure(c.VIDEO, c.INVALID_FILE, message),
+            c.VOICE: c.failure(c.VOICE, c.INVALID_FILE, message),
+        }
+    return analyse(rec, scenario)

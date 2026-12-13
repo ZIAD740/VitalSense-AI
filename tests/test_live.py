@@ -52,10 +52,29 @@ def test_decode_unknown_extension_falls_back_to_webm():
 
 
 def test_live_success_gives_both_results(isolated):
-    results = live.analyse(live.decode(payload()))
+    results = live.analyse_payload(payload())
     assert results[c.VIDEO]["status"] == c.SUCCESS
     assert results[c.VOICE]["status"] == c.SUCCESS
     assert all(r["raw_media_deleted"] for r in results.values())
+    assert not isolated.exists() or not list(isolated.iterdir())
+
+
+def test_live_payload_runs_real_voice_engine(isolated, monkeypatch):
+    from src.voice import analyze_voice
+
+    def load(kind):
+        if kind == c.VOICE:
+            return analyze_voice, False
+        return mocks.mock_analyze_video, True
+
+    monkeypatch.setattr(engines, "_load", load)
+    results = live.analyse_payload(payload())
+    assert results[c.VIDEO]["status"] == c.SUCCESS
+    assert results[c.VOICE]["status"] == c.SUCCESS
+    assert results[c.VOICE]["expression"] in c.EXPRESSIONS
+    assert results[c.VIDEO]["mock"]
+    assert "mock" not in results[c.VOICE]
+    assert all(result["raw_media_deleted"] for result in results.values())
     assert not isolated.exists() or not list(isolated.iterdir())
 
 
@@ -64,6 +83,17 @@ def test_corrupt_base64_is_invalid_file_not_crash():
     results = live.analyse(rec)
     assert results[c.VIDEO]["error_code"] == c.INVALID_FILE
     assert results[c.VOICE]["error_code"] == c.INVALID_FILE
+
+
+@pytest.mark.parametrize("bad", [None, {}, {"video_b64": "x"}, "text", []])
+def test_incomplete_component_payload_returns_visible_failures(bad):
+    results = live.analyse_payload(bad)
+    assert results[c.VIDEO]["status"] == c.ERROR
+    assert results[c.VOICE]["status"] == c.ERROR
+    assert results[c.VIDEO]["error_code"] == c.INVALID_FILE
+    assert results[c.VOICE]["error_code"] == c.INVALID_FILE
+    assert results[c.VIDEO]["heart_rate_bpm"] is None
+    assert results[c.VOICE]["expression"] is None
 
 
 @pytest.mark.parametrize("video_s,voice_s", [("crash", "success"), ("success", "crash")])

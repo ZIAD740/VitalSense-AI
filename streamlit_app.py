@@ -204,17 +204,14 @@ def store(kind: str, result: dict) -> None:
 
 def analyze_live(payload) -> None:
     """Analyse one live recording: video and voice run separately (R4)."""
-    rec = live.decode(payload)
     # New component key drops the recording from the session straight away (privacy).
     st.session_state.live_nonce += 1
-    if rec is None:
-        return
     with st.status("Analysing your recording…", expanded=False) as status:
-        results = live.analyse(rec, scenario)
+        results = live.analyse_payload(payload, scenario)
         ok = all(r["status"] == c.SUCCESS for r in results.values())
         status.update(label="Done" if ok else "Finished",
                       state="complete" if ok else "error")
-    del rec, payload
+    del payload
     for kind, result in results.items():
         store(kind, result)
     st.rerun()
