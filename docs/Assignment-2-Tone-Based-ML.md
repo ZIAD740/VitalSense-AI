@@ -72,11 +72,13 @@ Results are written to the ignored directory `results/tone_experiment/`.
 ## Remaining tasks
 
 - [ ] Place the authorized raw RAVDESS ZIP in a local data directory.
-- [ ] Reproduce the baseline with the new runner.
-- [ ] Run the MFCC/delta-plus-tone experiment.
+- [x] Reproduce the baseline with the new runner.
+- [x] Run the MFCC/delta-plus-tone experiment.
+- [x] Compare multiple algorithms with nested actor-disjoint validation.
+- [x] Record Macro F1, balanced accuracy, per-class metrics and confusion matrices.
+- [x] Record fold variance for the algorithm search.
 - [ ] Run tone-only and feature-ablation experiments.
-- [ ] Compare Macro F1, balanced accuracy, per-class metrics and confusion matrices.
-- [ ] Record fold variance, runtime and memory.
+- [ ] Record complete runtime and memory comparison.
 - [ ] Test permitted browser/device recordings separately from RAVDESS metrics.
 - [ ] Decide whether the new model is better than the baseline.
 - [ ] Promote a new model only after review and Hagar's contract approval.
@@ -94,7 +96,7 @@ Results are written to the ignored directory `results/tone_experiment/`.
 
 - [x] Tone feature extractor passes unit tests.
 - [x] Experiment runner checks actor leakage.
-- [ ] Baseline result is reproduced.
-- [ ] Tone model is evaluated on the authorized archive.
-- [ ] Results and limitations are documented.
+- [x] Baseline result is reproduced.
+- [x] Tone model is evaluated on the authorized archive.
+- [x] Results and limitations are documented.
 - [ ] A deployment decision is made using actor-disjoint evidence.
