@@ -41,14 +41,87 @@ DEV_MODE = os.environ.get("VITALSENSE_DEV", "1") == "1"
 st.markdown(
     """
     <style>
-      .block-container {max-width: 760px; padding-top: 1.5rem;}
-      .vs-card {border: 1px solid rgba(20,60,80,.18); border-radius: 14px;
-                padding: 1rem 1.2rem; margin: .5rem 0 1rem 0;}
-      .vs-value {font-size: 2.4rem; font-weight: 700; color: #16384a; line-height: 1.1;}
-      .vs-label {font-size: .85rem; text-transform: uppercase; letter-spacing: .06em;
-                 color: #3d6b7a;}
-      .vs-muted {color: #5b6b73; font-size: .9rem;}
-      .stButton > button {min-height: 3rem; font-size: 1.05rem;}
+      .stApp {
+        background: linear-gradient(180deg, #f3f8fa 0, #ffffff 390px);
+        color: #19313d;
+      }
+      [data-testid="stHeader"] {background: transparent;}
+      .block-container {max-width: 920px; padding: 2.2rem 1.4rem 3.5rem;}
+      [data-testid="stSidebar"] {
+        background: #f7fafb;
+        border-right: 1px solid #e6edf0;
+      }
+      .vs-hero {
+        background: rgba(255,255,255,.88);
+        border: 1px solid #e4edf0;
+        border-radius: 22px;
+        padding: 1.5rem 1.7rem;
+        margin: 0 0 1.4rem;
+        box-shadow: 0 12px 32px rgba(27, 63, 77, .06);
+      }
+      .vs-heading-row {display:flex; align-items:center; flex-wrap:wrap; gap:.7rem;}
+      .vs-heading-row h1 {
+        margin: 0;
+        color: #153746;
+        font-size: 2.35rem;
+        line-height: 1.15;
+        letter-spacing: -.045em;
+      }
+      .vs-tag {
+        display:inline-flex;
+        align-items:center;
+        border: 1px solid #d7e9e8;
+        border-radius: 999px;
+        padding: .32rem .62rem;
+        background: #edf7f5;
+        color: #27676a;
+        font-size: .67rem;
+        font-weight: 750;
+        letter-spacing: .09em;
+      }
+      .vs-hero p {margin: .55rem 0 0; color:#526a75; font-size:1rem;}
+      .vs-card {
+        background: #fff;
+        border: 1px solid #e4edf0;
+        border-radius: 18px;
+        padding: 1.2rem 1.35rem;
+        margin: .65rem 0 1rem;
+        box-shadow: 0 8px 24px rgba(27, 63, 77, .055);
+      }
+      .vs-value {font-size: 2.45rem; font-weight: 750; color: #153746; line-height: 1.12;}
+      .vs-label {
+        font-size: .72rem;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: .09em;
+        color: #3d7379;
+      }
+      .vs-muted {color: #61747d; font-size: .88rem; margin-top: .35rem;}
+      .vs-preview {color:#71818a; font-size:.78rem; font-weight:600;}
+      .stTabs [data-baseweb="tab-list"] {gap:.45rem; border-bottom:1px solid #e5edf0;}
+      .stTabs [data-baseweb="tab"] {
+        border-radius: 11px 11px 0 0;
+        padding: .7rem 1rem;
+        color: #526a75;
+        font-weight: 650;
+      }
+      .stTabs [aria-selected="true"] {color:#176b70;}
+      .stButton > button {
+        min-height: 2.9rem;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 650;
+        transition: transform .15s ease, box-shadow .15s ease;
+      }
+      .stButton > button:hover {transform:translateY(-1px); box-shadow:0 6px 16px rgba(27,63,77,.12);}
+      div[data-testid="stFileUploader"] section {border-radius:14px; border-color:#dfe9ed;}
+      div[data-testid="stCheckbox"] label {color:#405964;}
+      @media (max-width: 640px) {
+        .block-container {padding:1.1rem .85rem 2.5rem;}
+        .vs-hero {padding:1.15rem 1.1rem; border-radius:17px;}
+        .vs-heading-row h1 {font-size:1.9rem;}
+        .vs-card {padding:1rem 1.05rem;}
+      }
     </style>
     """,
     unsafe_allow_html=True,
@@ -94,17 +167,18 @@ with st.sidebar:
 
 
 # ---------- header ----------
-st.title("VitalSense AI")
-st.write("Two separate checks using your phone's camera and microphone. "
-         "Do them in any order; each result is independent.")
-
-mock_kinds = [k for k in (c.VIDEO, c.VOICE) if engines.engine_is_mock(k)]
-if mock_kinds:
-    st.warning(
-        f"**Demo mode:** the {' and '.join(mock_kinds)} analysis uses a placeholder "
-        "engine. Results shown are **not real measurements**.",
-        icon="🧪",
-    )
+st.markdown(
+    """
+    <section class="vs-hero">
+      <div class="vs-heading-row">
+        <h1>VitalSense AI</h1>
+        <span class="vs-tag">ACADEMIC PROTOTYPE</span>
+      </div>
+      <p>Two independent checks with your camera and microphone. Run them in any order.</p>
+    </section>
+    """,
+    unsafe_allow_html=True,
+)
 
 
 def analyze(kind: str, upload) -> None:
@@ -167,6 +241,8 @@ def video_card(result: dict) -> None:
         f'method: {result.get("algorithm") or "—"}</div></div>',
         unsafe_allow_html=True,
     )
+    if engines.engine_is_mock(c.VIDEO):
+        st.caption("Prototype preview · simulated output, not a real measurement.")
     signal = result.get("signal")
     if signal and signal.get("time_s"):
         st.caption("Pulse signal extracted from the video")
@@ -185,6 +261,8 @@ def voice_card(result: dict) -> None:
         f'<div class="vs-muted">Recording quality: {result.get("quality") or "—"}</div></div>',
         unsafe_allow_html=True,
     )
+    if engines.engine_is_mock(c.VOICE):
+        st.caption("Prototype preview · simulated classification, not a real result.")
     st.caption("How the model classified the tone of this one recording "
                "(Neutral, Happy, Sad or Angry). It does not describe your mood or health.")
 
@@ -271,11 +349,11 @@ st.subheader("Your results")
 col_v, col_a = st.columns(2)
 with col_v:
     r = st.session_state.video_result
-    st.metric("Heart rate", f'{r["heart_rate_bpm"]:.0f} BPM' if r and r["status"] == c.SUCCESS
+    st.metric("Heart rate · preview" if engines.engine_is_mock(c.VIDEO) else "Heart rate", f'{r["heart_rate_bpm"]:.0f} BPM' if r and r["status"] == c.SUCCESS
               else ("Unable to assess" if r else "Not done"))
 with col_a:
     r = st.session_state.voice_result
-    st.metric("Vocal expression", r["expression"] if r and r["status"] == c.SUCCESS
+    st.metric("Vocal expression · preview" if engines.engine_is_mock(c.VOICE) else "Vocal expression", r["expression"] if r and r["status"] == c.SUCCESS
               else ("Unable to assess" if r else "Not done"))
 
 # ---------- R10: session history (derived values only) ----------
