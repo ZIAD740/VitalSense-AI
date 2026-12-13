@@ -1,0 +1,22 @@
+{
+  "sample_rate": 16000,
+  "pre_emphasis": 0.97,
+  "window_samples": 400,
+  "hop_samples": 160,
+  "fft": 512,
+  "mel_filters": 40,
+  "mfcc": 13,
+  "feature_size": 52,
+  "aggregation": "mean and standard deviation of MFCC and first differences",
+  "model": "standardized RBF SVM, C=10, gamma=scale, balanced class weights",
+  "classes": [
+    "Neutral",
+    "Happy",
+    "Sad",
+    "Angry"
+  ],
+  "training": "all selected actors after evaluation",
+  "evaluation_seed": 19,
+  "source": "https://doi.org/10.5281/zenodo.1188976",
+  "dataset_license": "CC BY-NC-SA 4.0"
+}
