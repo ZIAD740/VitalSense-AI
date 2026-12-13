@@ -52,8 +52,8 @@ def model_specs() -> dict[str, tuple[object, dict[str, list[object]]]]:
                 SVC(class_weight="balanced", kernel="rbf"),
             ),
             {
-                "svc__C": [1.0, 10.0, 100.0],
-                "svc__gamma": ["scale", 0.005, 0.05],
+                "svc__C": [1.0, 10.0],
+                "svc__gamma": ["scale"],
             },
         ),
         "linear_svm": (
@@ -61,14 +61,14 @@ def model_specs() -> dict[str, tuple[object, dict[str, list[object]]]]:
                 StandardScaler(),
                 LinearSVC(class_weight="balanced", max_iter=5000),
             ),
-            {"linearsvc__C": [0.01, 0.1, 1.0, 10.0]},
+            {"linearsvc__C": [0.1, 1.0]},
         ),
         "logistic_regression": (
             make_pipeline(
                 StandardScaler(),
                 LogisticRegression(class_weight="balanced", max_iter=3000),
             ),
-            {"logisticregression__C": [0.01, 0.1, 1.0, 10.0]},
+            {"logisticregression__C": [0.1, 1.0]},
         ),
         "random_forest": (
             RandomForestClassifier(
@@ -77,8 +77,8 @@ def model_specs() -> dict[str, tuple[object, dict[str, list[object]]]]:
                 random_state=EVALUATION_SEED,
             ),
             {
-                "n_estimators": [200],
-                "max_features": ["sqrt", 0.5],
+                "n_estimators": [100],
+                "max_features": ["sqrt"],
                 "min_samples_leaf": [1, 3],
                 "max_depth": [None, 12],
             },
@@ -100,6 +100,7 @@ def evaluate_nested(
     selected_parameters: dict[str, dict[str, object]] = {}
 
     for fold, (train, test) in enumerate(splits, start=1):
+        print(f"{name}: starting fold {fold}/{len(splits)}", flush=True)
         if set(actors[train]).intersection(actors[test]):
             raise AssertionError(f"Actor leakage detected in fold {fold}.")
         inner = list(
