@@ -2,7 +2,7 @@
 
 **Project:** VitalSense AI  
 **Purpose:** Coordinate the Voice AI engine with the Streamlit application and shared backend  
-**Status:** Voice engine integrated on `feature/streamlit-app`; automated integration checks pass. Hagar confirmed a local Chrome Live video capture and Voice result. The public site still serves its older demo/placeholder version; model redistribution policy and Moustafa's sign-off remain open.
+**Status:** The current Voice baseline is integrated on the shared app branch; automated integration checks pass. Hagar confirmed a local Chrome Live video capture and Voice result. Moustafa's final voice-model file/work is still in progress, so the checked-in artifact is only a baseline for integration evidence. The public site still serves its older demo/placeholder version; final evaluation, model redistribution policy and Moustafa's sign-off remain open.
 **Owners:** Moustafa Ibrahim — Voice AI and backend support; Hagar — Streamlit and shared backend
 
 ## Current progress
@@ -27,7 +27,7 @@ The standalone Voice work remains on `feature/voice-engine` and is merged into `
 
 ## Current delivery priority
 
-The shared application integration is now in place. Moustafa's independent research assignments continue separately and do not block the integrated WAV baseline:
+The shared application integration is in place for the current WAV baseline. Moustafa's final voice-model file and independent research assignments are still in progress; the integration result must not be presented as his finished model:
 
 1. **Assignment 1:** standalone Voice engine, preprocessing, quality checks, tests and efficiency evidence.
 2. **Assignment 2:** actor-disjoint Voice evaluation, controlled model experiments and scientific reporting.
@@ -202,6 +202,6 @@ These automated checks pass in the combined integration (`102 passed`, including
 | Voice AI and backend support | Moustafa Ibrahim |  |  |
 | Streamlit and shared backend | Hagar |  |  |
 
-**Hagar's implementation update (13 December 2026):** D1–D12 are answered above. The Voice engine is merged into `feature/streamlit-app`, and Ziad's video engine is combined with it on the tested integration branch. The combined suite passed 102 tests; Hagar confirmed the local Chrome Live video capture and real browser-recorded Voice result work. The public site still runs the older demo/placeholder version. Moustafa's confirmation of model redistribution policy and final handoff sign-off is still required.
+**Hagar's implementation update (13 December 2026):** D1–D12 are answered above. The current Voice baseline is integrated with Ziad's video engine on the tested shared branch. The combined suite passed 102 tests; Hagar confirmed local Chrome Live video capture and a real browser-recorded Voice result work. Moustafa's final model file/work is not complete, so those checks validate the present baseline only. The public site still runs the older demo/placeholder version. Model evaluation, redistribution policy and final handoff sign-off remain open.
 
-**Current decision:** The WAV-only application integration, automated checks, and local browser Voice test are complete on the shared feature branch. Assignments 1 and 2, confirmation of model artifact redistribution policy, deployment of the tested integration and owner sign-off remain follow-up items. Do not publish the model until its redistribution policy is confirmed.
+**Current decision:** The WAV-only application integration, automated checks, and local browser Voice baseline test are complete on the shared feature branch. Moustafa's final model file/work, Assignments 1 and 2, model artifact redistribution confirmation, deployment of the tested integration and owner sign-off remain open. Do not call the baseline a final model or publish the artifact until the model is complete and redistribution is cleared.

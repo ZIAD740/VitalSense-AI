@@ -6,7 +6,8 @@ AI-based video and voice health monitoring using computer vision, signal process
 Run: `python -m pip install -r requirements.txt` then `python -m streamlit run streamlit_app.py`.
 Tests: `python -m pytest -q`. Details: [docs/app.md](docs/app.md) · engine contract:
 [docs/interface_contract.md](docs/interface_contract.md) · hosting and phone use:
-[docs/deployment.md](docs/deployment.md).
+[docs/deployment.md](docs/deployment.md) · implementation and integration report:
+[docs/Implementation-and-Integration-Report.md](docs/Implementation-and-Integration-Report.md).
 
 ## YuNet Model License
 

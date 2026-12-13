@@ -3,11 +3,11 @@
 **Owner:** Moustafa Ibrahim — Voice AI and Backend Support  
 **Branch:** `feature/voice-engine`  
 **Consumer:** Hagar's Streamlit/shared-backend branch  
-**Status:** Automated shared-app checks pass. Hagar confirmed local Chrome Live video capture and a real browser-recorded Voice result work. The public site opens but still serves the older demo/placeholder version.
+**Status:** The current Voice baseline is integrated and automated shared-app checks pass. Hagar confirmed local Chrome Live video capture and a real browser-recorded Voice result work. Moustafa's final voice-model file/work is still in progress; do not treat the checked-in baseline as final or deploy it as the final model. Final model evaluation and redistribution sign-off remain open. The public site still serves an older demo/placeholder version.
 
 ## 1. Purpose
 
-This document is the handoff record for the first standalone Voice engine release. It
+This document is the handoff record for the current standalone Voice baseline. It
 collects the information Hagar needs to invoke and verify the engine without importing
 Streamlit or the research dataset.
 
@@ -138,9 +138,11 @@ Moustafa owns Voice decoding, quality handling, feature extraction, model infere
 standalone tests and Voice benchmarks. Hagar owns Streamlit capture/upload behavior,
 temporary-file lifecycle, user-facing messages, shared state and deployment verification.
 
-The handoff is technically integrated and automated checks pass. Hagar confirmed a real
-local browser-recorded Voice result. Deployed-version verification and confirmation of
-model artifact redistribution policy remain open before any public deployment.
+The current baseline is technically integrated and automated checks pass. Hagar confirmed
+a real local browser-recorded Voice result. Moustafa's final voice-model file/work is not
+complete, and deployed-version verification and confirmation of model artifact
+redistribution policy remain open. The baseline result is integration evidence, not final
+model completion or public-release approval.
 
 ## 10. Request to Hagar
 
