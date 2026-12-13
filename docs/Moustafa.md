@@ -234,8 +234,10 @@ The team has decided to finish two independent assignment tracks before returnin
 **Goal:** preserve scientific validity while investigating the Macro F1 target.
 
 - [ ] Reproduce the verified baseline from the RAVDESS evidence.
-- [ ] Keep actor-disjoint evaluation with seed 19 and no leakage.
-- [ ] Test controlled acoustic feature additions and ablations.
+- [x] Implement actor-disjoint evaluation with seed 19 and leakage assertions.
+- [x] Implement research-only tone/prosody feature extraction.
+- [x] Implement the MFCC/delta-plus-tone experiment runner.
+- [ ] Run controlled acoustic feature additions and ablations on the authorized RAVDESS archive.
 - [ ] Compare resource-appropriate models using nested/grouped evaluation.
 - [ ] Report Macro F1, balanced accuracy, accuracy, class metrics and confusion matrices.
 - [ ] Record timing, exclusions, fold variance and limitations for every experiment.

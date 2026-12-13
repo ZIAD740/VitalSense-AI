@@ -4,7 +4,24 @@
 **Owner:** Moustafa Ibrahim — Voice AI and Backend Support  
 **Branch:** `feature/voice-engine`  
 **Scope:** Assignment 2 model improvement planning only  
-**Status:** Awaiting approval; no implementation started
+**Status:** Tone feature extraction and experiment runner implemented; evaluation pending
+
+## Implementation status
+
+- [x] Research-only tone/prosody extractor implemented in `src/voice/tone.py`.
+- [x] Stable 41-feature tone vector defined and unit tested.
+- [x] Actor-disjoint experiment runner implemented in `scripts/run_tone_experiment.py`.
+- [x] Frozen production 52-feature baseline remains unchanged.
+- [x] No speech-to-text or word-detection dependency added.
+- [x] Tests pass: `8 passed`.
+- [x] Ruff checks pass.
+- [ ] Run the new experiment on the official RAVDESS audio archive.
+- [ ] Compare Macro F1 and fold variance against the verified `0.5973` baseline.
+- [ ] Decide whether the tone model is suitable for further validation.
+
+The raw RAVDESS audio archive is not present in the repository or the supplied evidence
+bundle. New evaluation results cannot be claimed until the archive is available in an
+authorized local workspace.
 
 ## 1. Purpose
 
@@ -127,12 +144,16 @@ because it performed best among the existing small-data experiments.
 - [ ] Add finite-value, shape and edge-case tests.
 - [ ] Run MFCC-only versus MFCC-plus-tone ablations.
 
-**Files:** Research feature module, experiment configuration, tests and results.
+**Files:** `src/voice/tone.py`, `tests/test_voice.py`, research experiment configuration,
+tests and results.
 Do not replace `src/voice/features.py` until a candidate is accepted.
 
 **Dependencies:** Phase 1; approved audio-processing dependencies; quality fixtures.
 
 **Expected output:** Versioned tone feature matrix and controlled experiment results.
+
+**Current implementation:** `extract_tone_features()` returns 41 finite features and is
+covered by unit tests. The production inference path does not use it yet.
 
 **Acceptance criteria:** No leakage, no invalid-value imputation based on test data,
 and results include Macro F1, fold variance and per-class metrics.
@@ -159,11 +180,17 @@ acoustic feature set.
 - [ ] Record training, inference and memory resource use.
 - [ ] Reject models that improve one fold but reduce overall reliability.
 
-**Files:** Research evaluation configuration, result tables and experiment report.
+**Files:** `scripts/run_tone_experiment.py`, research evaluation configuration, result
+tables and experiment report.
 
 **Dependencies:** Phase 2 feature matrix.
 
 **Expected output:** Ranked tone-based candidates with reproducible metrics.
+
+**Current implementation:** The runner compares the frozen baseline with the combined
+MFCC/delta-plus-tone vector using six actor-disjoint folds, seed `19`, and fold-local
+standardization. It requires the official RAVDESS ZIP and does not fabricate results
+when the archive is missing.
 
 **Acceptance criteria:** Candidate selection uses actor-disjoint evidence and does not
 repeatedly inspect test results to choose settings.
@@ -267,7 +294,7 @@ experiment only if the assignment resources, license and compute budget allow it
 The Assignment 2 work is complete only when it contains:
 
 - [ ] Reproduced baseline evidence.
-- [ ] Versioned tone feature definitions.
+- [x] Versioned tone feature definitions.
 - [ ] Actor-disjoint experiment results.
 - [ ] Ablation table for acoustic and tone feature groups.
 - [ ] Per-class metrics and confusion matrices.

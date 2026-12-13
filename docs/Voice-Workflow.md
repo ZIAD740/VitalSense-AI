@@ -2,7 +2,7 @@
 
 **Branch:** `feature/voice-engine`  
 **Owner:** Moustafa Ibrahim — Voice AI and Backend Support  
-**Status:** Standalone workflow tested; application workflow deferred
+**Status:** Standalone workflow tested; tone experiment workflow implemented; application workflow deferred
 
 ## 1. Workflow goals
 
@@ -156,6 +156,38 @@ Freeze deployment artifact only after evaluation
 ```
 
 The research workflow is separate from live inference. The live engine never needs the RAVDESS archive, actor IDs, or reference labels.
+
+### 4.1 Tone-model experiment workflow
+
+The tone experiment is research-only and does not replace the live baseline until its
+results are reviewed:
+
+```text
+Authorized RAVDESS ZIP
+          │
+          ▼
+Extract baseline 52 features and 41 tone features
+          │
+          ▼
+Six actor-disjoint folds, seed 19
+          │
+          ├── baseline MFCC/delta + SVM
+          └── MFCC/delta + tone + SVM
+                    │
+                    ▼
+Compare Macro F1, fold variance, class metrics and confusion matrices
+```
+
+Run it only when the authorized archive is available:
+
+```bash
+.venv/bin/python scripts/run_tone_experiment.py \
+  --archive /path/to/Audio_Speech_Actors_01-24.zip
+```
+
+The runner verifies the expected archive checksum by default, asserts that actor groups
+do not overlap between training and test folds, and writes derived results under the
+ignored `results/tone_experiment/` directory. It does not alter the production model.
 
 ## 5. Testing workflow
 
