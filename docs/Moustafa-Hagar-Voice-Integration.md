@@ -2,7 +2,7 @@
 
 **Project:** VitalSense AI  
 **Purpose:** Coordinate the Voice AI engine with the Streamlit application and shared backend  
-**Status:** Voice engine integrated on `feature/streamlit-app`; automated integration checks pass. Local Chrome Live video capture works. A browser-recorded Voice result, deployed-site validation, model redistribution policy and Moustafa's sign-off remain open.
+**Status:** Voice engine integrated on `feature/streamlit-app`; automated integration checks pass. Hagar confirmed a local Chrome Live video capture and Voice result. The public site still serves its older demo/placeholder version; model redistribution policy and Moustafa's sign-off remain open.
 **Owners:** Moustafa Ibrahim — Voice AI and backend support; Hagar — Streamlit and shared backend
 
 ## Current progress
@@ -20,7 +20,8 @@ Moustafa implemented and tested the standalone baseline on `feature/voice-engine
 - [x] Streamlit invokes the real Voice engine through the shared temporary-file and result-normalization layer.
 - [x] App-layer checks cover cleanup, workflow independence, timing boundaries, WAV-only validation and real-engine integration.
 - [x] Combined shared-project and video-engine test suite passes: `102 passed` in a clean Windows environment.
-- [ ] Verify a real browser-recorded Voice result and the deployed site on the target Chrome/device environment. Hagar confirmed local Chrome Live video capture works on 13 December 2026.
+- [x] Verify a real browser-recorded Voice result locally in Chrome; Hagar confirmed it worked on 13 December 2026.
+- [ ] Verify the deployed version's recording flow. The public URL opens but still shows the older demo/placeholder engine; the integrated version on team `main` has not been deployed there.
 
 The standalone Voice work remains on `feature/voice-engine` and is merged into `feature/streamlit-app` for team integration. The benchmark is not an end-to-end phone or Streamlit latency result.
 
@@ -170,7 +171,7 @@ These are the agreed current-release names. The app maps them to user-facing mes
 - [x] An incomplete Live recorder payload produces visible `INVALID_FILE` result states instead of a silent return.
 - [x] MP3/M4A support is not claimed; decoder/fixture tests are required before enabling either format.
 
-These automated checks pass in the combined integration (`102 passed`, including the Voice/video payload path). Hagar confirmed local Chrome Live video capture works; a real browser-recorded Voice result, the live deployed site and physical-device validation remain open.
+These automated checks pass in the combined integration (`102 passed`, including the Voice/video payload path). Hagar confirmed local Chrome Live video capture and Voice result work. The deployed app still shows the older demo/placeholder engine; the tested integration is not deployed there.
 
 ## Communication and change rules
 
@@ -201,6 +202,6 @@ These automated checks pass in the combined integration (`102 passed`, including
 | Voice AI and backend support | Moustafa Ibrahim |  |  |
 | Streamlit and shared backend | Hagar |  |  |
 
-**Hagar's implementation update (13 December 2026):** D1–D12 are answered above. The Voice engine is merged into `feature/streamlit-app`, and Ziad's video engine is combined with it on the tested integration branch. The combined suite passed 102 tests; Hagar confirmed local Chrome Live video capture works. A real browser-recorded Voice result and the deployed site remain unverified. Moustafa's confirmation of model redistribution policy and final handoff sign-off is still required.
+**Hagar's implementation update (13 December 2026):** D1–D12 are answered above. The Voice engine is merged into `feature/streamlit-app`, and Ziad's video engine is combined with it on the tested integration branch. The combined suite passed 102 tests; Hagar confirmed the local Chrome Live video capture and real browser-recorded Voice result work. The public site still runs the older demo/placeholder version. Moustafa's confirmation of model redistribution policy and final handoff sign-off is still required.
 
-**Current decision:** The WAV-only application integration and automated checks are complete on the shared feature branch. Assignments 1 and 2, confirmation of model artifact redistribution policy, a real browser-recorded Voice result, deployed-site verification and owner sign-off remain follow-up items. Do not publish the model until its redistribution policy is confirmed.
+**Current decision:** The WAV-only application integration, automated checks, and local browser Voice test are complete on the shared feature branch. Assignments 1 and 2, confirmation of model artifact redistribution policy, deployment of the tested integration and owner sign-off remain follow-up items. Do not publish the model until its redistribution policy is confirmed.
