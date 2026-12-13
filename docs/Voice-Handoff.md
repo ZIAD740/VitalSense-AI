@@ -142,3 +142,19 @@ temporary-file lifecycle, user-facing messages, shared state and deployment veri
 The handoff is technically ready for local integration verification. Final sign-off is
 pending browser/device testing, deployment checks and confirmation of model artifact
 redistribution policy.
+
+## 10. Request to Hagar
+
+Please verify the checklist in this document on `feature/streamlit-app` and report the
+results in the shared Git work or integration notes. In particular, confirm:
+
+1. A browser-recorded 16 kHz mono 16-bit WAV reaches `analyze_voice(path)` successfully.
+2. Silent, short, corrupt, MP3 and M4A inputs return the agreed statuses/error codes.
+3. Temporary files are removed after success, rejection and exceptions.
+4. Voice and Video results remain independent when one engine fails.
+5. Engine time and application total time are recorded separately.
+6. The target browser/device and deployed application behave as expected.
+
+No Voice code change is required from Hagar for this verification unless a failing test
+identifies a contract or application integration issue. Please include the environment,
+test inputs, pass/fail result and any error details in the response.
