@@ -211,6 +211,48 @@ The supplied draft defines `status` as `success | rejected | error`, `quality` a
 
 ## 8. Prioritized implementation roadmap
 
+## 8A. Assignment delivery split
+
+The team has decided to finish two independent assignment tracks before returning to the final VitalSense application integration. The exact assignment briefs were not provided in this repository, so the split below is a working allocation and must be aligned with the official briefs before submission.
+
+### Assignment 1 — Standalone Voice engine and testing
+
+**Goal:** complete and document the independent Voice inference baseline.
+
+- [x] Standalone `analyze_voice(path)` API.
+- [x] Browser-compatible PCM WAV decoding.
+- [x] Mono conversion, resampling and 52-feature extraction.
+- [x] Cached model loading with no training during inference.
+- [x] Basic audio quality/error handling.
+- [x] Unit and real-model integration tests.
+- [x] Local cold/warm efficiency benchmark.
+- [ ] Complete evidence-backed noise-quality assessment.
+- [ ] Finalize the assignment report, limitations and reproducibility instructions.
+
+### Assignment 2 — Voice evaluation and model improvement
+
+**Goal:** preserve scientific validity while investigating the Macro F1 target.
+
+- [ ] Reproduce the verified baseline from the RAVDESS evidence.
+- [ ] Keep actor-disjoint evaluation with seed 19 and no leakage.
+- [ ] Test controlled acoustic feature additions and ablations.
+- [ ] Compare resource-appropriate models using nested/grouped evaluation.
+- [ ] Report Macro F1, balanced accuracy, accuracy, class metrics and confusion matrices.
+- [ ] Record timing, exclusions, fold variance and limitations for every experiment.
+- [ ] Decide whether the Macro F1 `>= 0.70` target is achieved; do not claim it if evidence does not support it.
+- [ ] Freeze the best valid model and complete the assignment report.
+
+### Deferred Assignment 3 — Full VitalSense project integration
+
+This track is intentionally deferred until Assignments 1 and 2 are finished and Hagar confirms the application contract.
+
+- [ ] Streamlit integration.
+- [ ] Browser capture and application-level input handling.
+- [ ] Temporary-file cleanup and privacy verification.
+- [ ] Independent Video/Voice workflow testing.
+- [ ] End-to-end phone/application latency benchmarking.
+- [ ] Final deployment and project demonstration.
+
 ### Phase 0 — Contract and baseline freeze (P0)
 
 **Objective:** establish a shared, reproducible starting point before code changes.
@@ -556,4 +598,4 @@ Initial engineering targets to confirm with Hagar:
 
 ## Next decision requested
 
-The standalone baseline is complete. Hagar's confirmation is now needed for the remaining integration decisions: final result/error contract, duration and size limits, temporary-file lifecycle, and Streamlit branch coordination. The next implementation step is joint integration testing; no existing team branch should be recreated or overwritten.
+The standalone baseline is complete. Work should now focus on Assignments 1 and 2. Hagar's confirmation is only needed later for the deferred project-integration track: final result/error contract, duration and size limits, temporary-file lifecycle, and Streamlit branch coordination. No existing team branch should be recreated or overwritten.
