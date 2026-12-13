@@ -25,6 +25,14 @@ def _load_benchmark():
 def fast(tmp_path, monkeypatch):
     monkeypatch.setattr(media, "JOB_DIR", tmp_path / "jobs")
     monkeypatch.setattr(mocks, "MOCK_DELAY_S", {c.VIDEO: 0, c.VOICE: 0})
+    monkeypatch.setattr(
+        engines,
+        "_load",
+        lambda kind: (
+            mocks.mock_analyze_video if kind == c.VIDEO else mocks.mock_analyze_voice,
+            True,
+        ),
+    )
 
 
 # ---------- R10 ----------

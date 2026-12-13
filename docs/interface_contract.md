@@ -1,6 +1,6 @@
 # VitalSense AI — engine ↔ application interface contract
 
-Status: **DRAFT — to be agreed by Ziad (video), Moustafa (voice) and Hagar (app).**
+Status: **Voice contract agreed by Moustafa and Hagar for the first integration release (13 December 2026); video-specific details remain subject to Ziad's confirmation.**
 Change field names, statuses or error codes only by agreement between producer and consumer.
 
 ## 1. Shared input rules
@@ -97,13 +97,14 @@ need to return it.
 
 | | Video | Voice |
 |---|---|---|
-| Extensions | `.mp4`, `.mov`, `.avi`, `.webm` | `.wav`, `.m4a`, `.mp3` |
+| Extensions | `.mp4`, `.mov`, `.avi`, `.webm` | `.wav` only |
 | Max size | 200 MB | 10 MB |
 | Min duration | 40 s (engine checks) | 2 s |
 | Max duration | 90 s (engine checks) | 15 s |
 
-The app checks extension, file signature (magic bytes) and size for both, and duration for
-WAV. Video and compressed-audio duration are checked by the engines (`TOO_SHORT`).
+The app checks extension, file signature (magic bytes), size and WAV duration. The first
+Voice release accepts 16 kHz mono 16-bit PCM WAV only. MP3/M4A are not accepted until
+decoder and fixture tests pass. Video duration is checked by the video engine (`TOO_SHORT`).
 
 ### 5.1 Live check recordings (added 12 Dec 2026)
 

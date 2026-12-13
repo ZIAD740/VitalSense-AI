@@ -33,7 +33,7 @@ class Limits:
 
 LIMITS = {
     c.VIDEO: Limits((".mp4", ".mov", ".avi", ".webm"), 200 * 1024 * 1024),
-    c.VOICE: Limits((".wav", ".m4a", ".mp3"), 10 * 1024 * 1024, 2.0, 15.0),
+    c.VOICE: Limits((".wav",), 10 * 1024 * 1024, 2.0, 15.0),
 }
 
 

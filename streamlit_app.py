@@ -330,7 +330,7 @@ with voice_tab:
         st.caption("Your browser will ask for microphone permission. You can say no and upload a file instead.")
         recorded = st.audio_input("Record", key=f"voice_rec_{st.session_state.voice_nonce}")
         uploaded = st.file_uploader(
-            "…or upload an audio file", type=["wav", "m4a", "mp3"],
+            "…or upload a WAV audio file", type=["wav"],
             key=f"voice_upload_{st.session_state.voice_nonce}",
         )
         voice_input = recorded or uploaded

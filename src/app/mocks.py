@@ -2,7 +2,7 @@
 
 These return contract-shaped results with FAKE values so the UI, file layer
 and tests can be built now. They must never be presented as real analysis:
-every result carries "mock": True and the app shows a banner.
+every result carries "mock": True and the app labels preview outputs.
 
 `scenario` lets the developer panel force each status / error code.
 """

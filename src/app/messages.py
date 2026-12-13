@@ -21,7 +21,7 @@ _VIDEO = {
 
 _VOICE = {
     c.INVALID_FILE: "We couldn't read this recording. Please record again.",
-    c.UNSUPPORTED_FORMAT: "This file type isn't supported. Please use WAV, M4A or MP3.",
+    c.UNSUPPORTED_FORMAT: "This file type isn't supported. Please use a WAV recording.",
     c.TOO_SHORT: "The recording is too short. Please speak for at least 3 seconds.",
     c.TOO_LARGE: "The audio file is too large (max 10 MB).",
     c.SILENT_AUDIO: "We couldn't hear any speech. Check the microphone and speak a little louder.",

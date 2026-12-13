@@ -2,21 +2,23 @@
 
 **Project:** VitalSense AI — Video & Voice Health Monitoring  
 **Role:** Voice AI & Backend Support Engineer  
-**Plan status:** Standalone Voice baseline implemented; Hagar integration and broader validation pending
+**Plan status:** Standalone Voice baseline integrated on `feature/streamlit-app`; broader research, browser/device validation and some handoff evidence pending
 **Prepared:** 13 December 2026
 
 ## Evidence status and reading scope
+
+**Status update (13 December 2026):** The repository audit below describes the state before the Voice and Streamlit feature branches were combined. Since that audit, the shared integration branch includes the Streamlit app, Voice engine, agreed interface contract, WAV-only upload handling, and automated integration/cleanup tests. The deployed site and target-device/browser recording flow have not been re-verified.
 
 This plan separates verified facts from recommendations. Verified facts are based on the current repository, Git history, the extracted `VitalSense_Moustafa_Voice_20261213_165527.zip`, the two supplied Assignment 2 reports, `work plan.pdf`, and the supplied interface-contract draft.
 
 The ZIP was extracted to a temporary workspace for review. It contains the Voice experiment code, model artifact, configuration, metrics, predictions, split manifest, figures, logs, traceability files, `A2 Final report.docx`, `work plan.pdf`, and review snapshots. The external reference directory also contains `VitalSense_Assignment2_Analysis.docx` and `VitalSense_Interface_Contract_and_Recommendationssssssssss.docx`. No PDF text extractor was installed, so `work plan.pdf` was read by decoding its ReportLab streams; all 14 pages were reviewed.
 
-Missing or unavailable items:
+Still missing or unverified:
 
-- `feature/streamlit-app` is referenced by the interface draft, but neither a local branch nor a remote branch/ref exists in this clone. The referenced `docs/interface_contract.md` is also not present in the repository; only its supplied DOCX copy was available.
-- No `src/` package, Voice engine, Streamlit application, FastAPI service, audio test suite, deployment model registry, browser sample, MP3/M4A fixtures, or audio-quality acceptance dataset is present in the repository.
+- The integrated app and engine are on `feature/streamlit-app`; no deployed-site or physical-device/browser recording smoke test has been verified.
+- No FastAPI service, MP3/M4A decoder fixtures, or evidence-backed audio-quality acceptance dataset is included. MP3/M4A remain unsupported.
 - The RAVDESS archive and raw datasets are outside the repository and were not copied into it. The extracted evidence bundle contains derived metadata/results and a trusted `voice_model.joblib`, not the source dataset.
-- No live-phone, browser, Streamlit, MP3/M4A, privacy-deletion, latency, or end-to-end integration test has been verified.
+- Automated app-layer cleanup and workflow-independence tests are present; live-phone privacy, browser, deployment, and end-to-end latency checks remain unverified.
 - The final report states that institutional review/ethics approval or exemption is not documented for new participant recordings.
 
 ## 1. Project overview
@@ -70,13 +72,13 @@ The Voice engine must be a plain Python package and must not import Streamlit, d
 
 | Area | Verified status | Consequence |
 |---|---|---|
-| Voice research | Evidence bundle contains reproducible extraction/evaluation code, metrics, predictions, split manifest, config, and fitted joblib model | Research baseline exists, but it is not integrated into the repository |
-| Voice inference API | Missing | Must be implemented in a dedicated feature branch after approval |
-| Audio preprocessing | Research WAV preprocessing exists inside `evaluate_voice.py`; no production decoder/quality gate | Extract shared, tested inference preprocessing without changing research scripts |
-| Model loading | Research model exists; no process-level cache in `src/voice` | Add one-time trusted artifact loading |
-| Streamlit/backend | Missing from current clone | Coordinate with Hagar; do not create or modify her UI in this phase |
-| Tests | Current tests are video scripts, mostly manual/interactive; no Voice tests | Add Voice unit/fixture tests during implementation |
-| Deployment | Not verified | No support claim for MP3/M4A until decoder tests pass |
+| Voice research | The supplied evidence bundle contains reproducible extraction/evaluation code, metrics, predictions, split manifest, config and fitted model; the actor-disjoint improvement work is still open | Preserve the baseline and keep research conclusions within the evidence |
+| Voice inference API | `src.voice.analyze_voice(path)` is implemented; the model is cached per process and inference does not train | Shared app calls the real engine when installed |
+| Audio preprocessing | PCM WAV decoding, duration checks and quality checks are implemented; the app accepts WAV only, 2–15 seconds and up to 10 MB | MP3/M4A remain unsupported; evidence-backed noise thresholds remain open |
+| Model loading | Trusted project-relative artifact and config are present with recorded checksums | Source/license provenance still needs documentation |
+| Streamlit/backend | Integrated on `feature/streamlit-app`; the app owns temporary paths and cleanup | Browser/device and deployed-site checks remain open |
+| Tests | Shared suite: `64 passed` with scikit-learn `1.9.1` and joblib `1.6.0`; includes a real-model app-wrapper smoke test and cleanup/independence checks | Automated integration is covered; live browser/device validation is not |
+| Deployment | Not re-verified on the deployed site | No support claim for MP3/M4A until decoder tests pass |
 
 ## 4. Team responsibilities and my exact scope
 
@@ -242,14 +244,14 @@ The team has decided to finish two independent assignment tracks before returnin
 - [ ] Decide whether the Macro F1 `>= 0.70` target is achieved; do not claim it if evidence does not support it.
 - [ ] Freeze the best valid model and complete the assignment report.
 
-### Deferred Assignment 3 — Full VitalSense project integration
+### Assignment 3 — Full VitalSense project integration
 
-This track is intentionally deferred until Assignments 1 and 2 are finished and Hagar confirms the application contract.
+The WAV-only integration baseline is implemented in the shared `feature/streamlit-app` branch. Assignments 1 and 2 continue independently; they do not block this integration. Remaining work is external verification and release evidence.
 
-- [ ] Streamlit integration.
-- [ ] Browser capture and application-level input handling.
-- [ ] Temporary-file cleanup and privacy verification.
-- [ ] Independent Video/Voice workflow testing.
+- [x] Streamlit integration with the real Voice engine and application-level input validation.
+- [ ] Verify browser capture on the target Chrome/device and deployed site.
+- [x] Automated temporary-file cleanup checks for success, rejection, exceptions, and interruption; live privacy verification remains pending.
+- [x] Automated independent Video/Voice workflow tests.
 - [ ] End-to-end phone/application latency benchmarking.
 - [ ] Final deployment and project demonstration.
 
@@ -579,10 +581,10 @@ Initial engineering targets to confirm with Hagar:
 - [x] Implement browser-WAV decoding and baseline features.
 - [ ] Complete evidence-backed quality thresholds and noise fixtures.
 - [x] Run standalone unit, integration, smoke and performance tests.
-- [ ] Coordinate shared backend integration with Hagar.
-- [ ] Verify cleanup and workflow independence.
-- [ ] Validate MP3 support, if claimed.
-- [ ] Validate M4A support, if claimed.
+- [x] Coordinate and merge shared backend integration with Hagar.
+- [x] Verify automated cleanup and workflow independence.
+- [x] Keep MP3 unsupported; no support claim is made without decoder tests.
+- [x] Keep M4A unsupported; no support claim is made without decoder tests.
 - [ ] Run controlled model-improvement experiments.
 - [ ] Freeze final model and actor-disjoint evaluation.
 - [ ] Complete handoff package and release review.
@@ -591,11 +593,11 @@ Initial engineering targets to confirm with Hagar:
 
 - Model artifact: `models/voice_model.joblib` (SHA-256: `4e08ef27db2ac4a0ede87d51a60c8c8aac0ac3b5ed2af6e79941612c4f332660`).
 - Model configuration: `models/voice_model_config.json` (SHA-256: `d420414e7af0cae446a262e9b1c07333a9f62fccb7bb21f3edcd31cde0211427`).
-- Test resource: local `.venv` created from `requirements.txt`, including NumPy, SciPy, scikit-learn, joblib and pytest.
-- Test result: `6 passed` using a generated 3-second PCM WAV and the real fitted model artifact.
+- Test resource: isolated Windows environment with repository-pinned scikit-learn `1.9.1` and joblib `1.6.0`; the remaining scientific dependencies and pytest are supplied by the existing local environment.
+- Test result: `64 passed`. The suite uses a generated PCM WAV and real fitted model artifact, and verifies the real engine through the app wrapper, format validation, timing boundaries, cleanup and workflow independence.
 - Reproducible benchmark: run `.venv/bin/python scripts/benchmark_voice.py`. The latest run measured cold inference approximately `0.761 s`, warm mean approximately `0.017 s`, and warm p95 approximately `0.027 s` over 10 calls. These are local engineering measurements, not a phone or end-to-end application guarantee.
 - Current quality coverage: duration, WAV validity, finite samples, silence and clipping are implemented; evidence-backed noise assessment and MP3/M4A support remain pending.
 
-## Next decision requested
+## Remaining work
 
-The standalone baseline is complete. Work should now focus on Assignments 1 and 2. Hagar's confirmation is only needed later for the deferred project-integration track: final result/error contract, duration and size limits, temporary-file lifecycle, and Streamlit branch coordination. No existing team branch should be recreated or overwritten.
+The agreed integration contract and WAV-only implementation are in place on `feature/streamlit-app`. Remaining items are target-browser/device and deployed-site verification, audio-quality research, model source/license provenance, memory benchmarking, Moustafa's handoff/sign-off, and the separate assignment work. The shared feature branch is the team integration branch; do not recreate it.

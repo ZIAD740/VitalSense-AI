@@ -10,6 +10,7 @@ from src.voice.engine import analyze_voice
 from src.voice.features import extract_features
 from src.voice.io import VoiceInputError, decode_wav
 from src.voice.model import reset_model_cache
+from src.voice import model as voice_model
 from src.voice.quality import validate_quality
 
 
@@ -46,6 +47,24 @@ def test_short_wav_is_rejected(tmp_path: Path) -> None:
     assert result["expression"] is None
 
 
+def test_corrupt_wav_is_rejected(tmp_path: Path) -> None:
+    path = tmp_path / "corrupt.wav"
+    path.write_bytes(b"RIFF\x10\x00\x00\x00WAVEjunk")
+    result = analyze_voice(str(path))
+    assert result["status"] == "error"
+    assert result["error_code"] == "INVALID_FILE"
+    assert result["expression"] is None
+
+
+def test_silent_wav_is_rejected_by_engine(tmp_path: Path) -> None:
+    path = tmp_path / "silent.wav"
+    write_wav(path, amplitude=0.0)
+    result = analyze_voice(str(path))
+    assert result["status"] == "rejected"
+    assert result["error_code"] == "SILENT_AUDIO"
+    assert result["expression"] is None
+
+
 def test_real_engine_returns_schema_valid_result(tmp_path: Path) -> None:
     reset_model_cache()
     path = tmp_path / "valid.wav"
@@ -59,8 +78,17 @@ def test_real_engine_returns_schema_valid_result(tmp_path: Path) -> None:
         assert result["error_code"] is None
 
 
-def test_model_is_cached_between_calls(tmp_path: Path) -> None:
+def test_model_is_cached_between_calls(tmp_path: Path, monkeypatch) -> None:
     reset_model_cache()
+    original_load = voice_model.joblib.load
+    load_count = 0
+
+    def counted_load(path):
+        nonlocal load_count
+        load_count += 1
+        return original_load(path)
+
+    monkeypatch.setattr(voice_model.joblib, "load", counted_load)
     first = tmp_path / "first.wav"
     second = tmp_path / "second.wav"
     write_wav(first)
@@ -69,6 +97,8 @@ def test_model_is_cached_between_calls(tmp_path: Path) -> None:
     second_result = analyze_voice(str(second))
     assert first_result["expression"] is not None
     assert second_result["expression"] is not None
+    assert load_count == 1
+    reset_model_cache()
 
 
 def test_decode_wav_mixes_stereo_to_mono(tmp_path: Path) -> None:

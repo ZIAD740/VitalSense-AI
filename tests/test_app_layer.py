@@ -18,6 +18,14 @@ FAKE_AVI = b"RIFF\x00\x00\x00\x00AVI LIST" + b"\x00" * 200
 def isolated_jobs(tmp_path, monkeypatch):
     monkeypatch.setattr(media, "JOB_DIR", tmp_path / "jobs")
     monkeypatch.setattr(mocks, "MOCK_DELAY_S", {c.VIDEO: 0, c.VOICE: 0})
+    monkeypatch.setattr(
+        engines,
+        "_load",
+        lambda kind: (
+            mocks.mock_analyze_video if kind == c.VIDEO else mocks.mock_analyze_voice,
+            True,
+        ),
+    )
     return tmp_path / "jobs"
 
 
@@ -36,9 +44,10 @@ def leftover(job_dir):
     (c.VOICE, "a.wav", mocks.make_wav(0.5), c.TOO_SHORT),
     (c.VOICE, "a.wav", mocks.make_wav(20), c.INVALID_FILE),
     (c.VOICE, "a.mp3", FAKE_MP4, c.UNSUPPORTED_FORMAT),
+    (c.VOICE, "a.m4a", FAKE_MP4, c.UNSUPPORTED_FORMAT),
     (c.VOICE, "a.wav", mocks.make_wav(4, amplitude=0.0), c.SILENT_AUDIO),
 ], ids=["empty", "bad-ext", "fake-mp4", "no-name", "bad-wav", "short-wav",
-        "long-wav", "mp4-as-mp3", "silent-wav"])
+        "long-wav", "mp3-unsupported", "m4a-unsupported", "silent-wav"])
 def test_bad_inputs_return_actionable_codes(kind, name, data, code, isolated_jobs):
     result = engines.run(kind, name, data)
     assert result["status"] in (c.REJECTED, c.ERROR)
@@ -100,6 +109,30 @@ def test_temp_names_never_use_upload_name(isolated_jobs, monkeypatch):
     engines.run(c.VIDEO, "../../secret name.mp4", FAKE_MP4)
     assert "secret" not in seen["path"] and ".." not in os.path.basename(seen["path"])
     assert os.path.dirname(seen["path"]) == str(isolated_jobs)
+
+
+def test_real_voice_engine_integrates_through_app_wrapper(isolated_jobs, monkeypatch):
+    from src.voice import analyze_voice
+
+    monkeypatch.setattr(engines, "_load", lambda _kind: (analyze_voice, False))
+    result = engines.run(c.VOICE, "voice.wav", mocks.make_wav(4))
+    assert result["status"] == c.SUCCESS
+    assert result["expression"] in c.EXPRESSIONS
+    assert "mock" not in result
+    assert result["processing_time_s"] > 0
+    assert result["total_time_s"] >= result["processing_time_s"]
+    assert result["raw_media_deleted"]
+    assert leftover(isolated_jobs) == []
+
+
+def test_temp_media_is_deleted_when_analysis_is_interrupted(isolated_jobs, monkeypatch):
+    def interrupt(_path):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(engines, "_load", lambda _kind: (interrupt, False))
+    with pytest.raises(KeyboardInterrupt):
+        engines.run(c.VOICE, "voice.wav", mocks.make_wav(4))
+    assert leftover(isolated_jobs) == []
 
 
 def test_sweep_removes_stale_files(isolated_jobs):

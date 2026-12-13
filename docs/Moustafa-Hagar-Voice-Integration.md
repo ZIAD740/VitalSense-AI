@@ -2,7 +2,7 @@
 
 **Project:** VitalSense AI  
 **Purpose:** Coordinate the Voice AI engine with the Streamlit application and shared backend  
-**Status:** Standalone baseline complete; application integration pending contract agreement
+**Status:** Voice engine integrated on `feature/streamlit-app`; automated integration checks pass. Browser/device and deployment validation, missing handoff evidence, and Moustafa's sign-off remain open.
 **Owners:** Moustafa Ibrahim — Voice AI and backend support; Hagar — Streamlit and shared backend
 
 ## Current progress
@@ -16,46 +16,37 @@ Moustafa has implemented and tested the standalone baseline on `feature/voice-en
 - [x] No training occurs during inference and no confidence probability is returned.
 - [x] Unit and real-model integration tests pass (`6 passed`).
 - [x] Local benchmark completed: latest run measured approximately `0.761 s` cold inference and `0.017 s` warm mean inference on the development environment.
-- [ ] Hagar confirms the final contract values and application lifecycle behavior.
-- [ ] Streamlit integration and cleanup tests are still pending.
+- [x] Hagar confirms D1–D12 and the application lifecycle contract for this release.
+- [x] Streamlit invokes the real Voice engine through the shared temporary-file and result-normalization layer.
+- [x] App-layer checks cover cleanup, workflow independence, timing boundaries, WAV-only validation and real-engine integration.
+- [x] Shared repository test suite passes: `64 passed` using the repository-pinned scikit-learn `1.9.1` and joblib `1.6.0` in an isolated Windows environment.
+- [ ] Verify the deployed site and browser-recorded audio on the target Chrome/device environment.
 
 The current implementation and evidence are on the pushed `feature/voice-engine` branch. The benchmark is not an end-to-end phone or Streamlit latency result.
 
 ## Current delivery priority
 
-The team will finish two independent Voice assignments before returning to full VitalSense application integration:
+The shared application integration is now in place. Moustafa's independent research assignments continue separately and do not block the integrated WAV baseline:
 
 1. **Assignment 1:** standalone Voice engine, preprocessing, quality checks, tests and efficiency evidence.
 2. **Assignment 2:** actor-disjoint Voice evaluation, controlled model experiments and scientific reporting.
-3. **Later project track:** Streamlit integration, shared backend, cleanup, browser workflow and end-to-end testing.
+3. **Project track (integrated baseline):** Streamlit/shared-backend integration and automated cleanup/workflow tests are complete; browser/device and end-to-end latency checks remain open.
 
 The exact assignment briefs are not present in the repository, so this ordering is a working plan until the official requirements are provided.
 
 ## How to use this document
 
-Moustafa and Hagar should agree on the open decisions before implementation starts. Once a decision is confirmed, update this file and check the related box. Shared contract changes should be agreed by both owners before code is changed.
+D1–D12 record the agreed current-release contract and implementation evidence. Agree on future shared-contract changes before changing the code.
 
 The detailed engineering plan is available in [Moustafa.md](Moustafa.md).
 
-## Message for Hagar
+## Integration outcome
 
 Hi Hagar,
 
-I completed the Voice engineering analysis and documented the plan in `docs/Moustafa.md`.
+The agreed WAV baseline is integrated into `feature/streamlit-app`. The app owns temporary-file creation and deletion; Voice and Video remain independent; confidence probabilities are not shown. Automated checks cover the integrated path. The live deployed site and target-device recording flow still need a separate smoke check.
 
-The standalone `src/voice` baseline is now implemented and tested. Before we integrate it into the Streamlit application, I want to confirm the integration contract with you:
-
-1. Should the first release support browser-recorded 16 kHz mono WAV only?
-2. What minimum/maximum audio duration and file size should we use?
-3. Should unreliable audio return `status="rejected"` with `quality="low"`?
-4. Can we use the error codes `INVALID_FILE`, `UNSUPPORTED_FORMAT`, `TOO_SHORT`, `SILENT_AUDIO`, `LOW_SIGNAL_QUALITY`, and `PROCESSING_ERROR`?
-5. Will the application create and delete temporary files while the Voice engine only reads them?
-6. Should confidence probabilities remain excluded until calibration is completed?
-7. Is your Streamlit branch available, and should I use `feature/voice-engine` for the Voice implementation?
-
-The standalone milestone is complete: WAV support, cached model loading, no training during inference, honest failure states, independent tests, and a local benchmark are available on `feature/voice-engine`. After you confirm the contract, we can begin shared integration testing.
-
-## Proposed integration contract
+## Agreed integration contract
 
 ### Ownership
 
@@ -121,24 +112,24 @@ The `message` is for technical logs. Hagar owns the user-facing wording and shou
 | `error` | `UNSUPPORTED_FORMAT` | Format is not tested and supported by the release |
 | `error` | `PROCESSING_ERROR` | Unexpected engine failure mapped by the application |
 
-These names are proposed and must be confirmed before implementation.
+These are the agreed current-release names. The app maps them to user-facing messages without exposing technical details.
 
 ## Decisions to confirm
 
 | ID | Decision | Proposed default | Hagar's decision | Status |
 |---|---|---|---|---|
-| D1 | First supported format | Browser-recorded 16 kHz mono 16-bit PCM WAV | 16 kHz mono, 16-bit PCM WAV only for the first release; this matches the 5-second browser recording. M4A/MP3 stay unsupported until decoder tests pass. | Agreed for current baseline; integration pending |
-| D2 | Minimum duration | Confirm from actual capture workflow; reject shorter input | 2 seconds minimum for uploaded WAV; the Live check produces a fixed 5-second voice clip. | Agreed for current baseline; integration pending |
-| D3 | Maximum duration | Confirm application upload limit and engine limit | 15 seconds maximum for uploaded voice clips. | Agreed for current baseline; integration pending |
-| D4 | Maximum file size | Confirm Streamlit/upload limit | 10 MB maximum per voice upload. | Agreed for current baseline; integration pending |
-| D5 | Compressed audio | Do not claim MP3/M4A until decoder tests pass | Do not claim or process MP3/M4A in the first release; support them only after decoder and fixture tests pass. | Agreed for current baseline; integration pending |
-| D6 | Quality failure | Return rejected, quality=low, expression=None | Yes: return status=rejected, quality=low, expression=null for unreliable audio. Use error with expression=null for invalid/unsupported input. | Agreed for current baseline; integration pending |
-| D7 | Confidence | Do not return uncalibrated probabilities | Yes: omit confidence probabilities until calibrated with actor-disjoint validation. | Agreed for current baseline; integration pending |
-| D8 | Input lifecycle | Hagar creates/deletes temporary files; Moustafa only reads | Yes: Hagar's app creates and deletes temporary files; the engine reads the supplied path only. | Agreed for current baseline; integration pending |
-| D9 | Model loading | Load once per process; never train in inference | Yes: load the trusted model once per process; never train during inference. | Agreed for current baseline; integration pending |
-| D10 | Voice branch | feature/voice-engine recommended | Use the existing feature/voice-engine branch for Moustafa's standalone engine. | Agreed for current baseline; integration pending |
-| D11 | Streamlit branch | Use Hagar's existing branch when its ref is available | Integrate into Hagar's existing feature/streamlit-app branch after the standalone voice engine and contract are confirmed; keep video and voice calls independent. | Agreed for current baseline; integration pending |
-| D12 | Timing boundary | Measure engine time separately from upload/UI/network time | Record engine-only processing_time_s separately from app total_time_s (upload/UI plus validation, execution and cleanup). | Agreed for current baseline; integration pending |
+| D1 | First supported format | Confirm browser recording format | 16 kHz mono, 16-bit PCM WAV only for the first release. M4A/MP3 stay unsupported until decoder tests pass. | Agreed; implemented |
+| D2 | Minimum duration | Confirm from actual capture workflow; reject shorter input | 2 seconds minimum for uploaded WAV; the Live check produces a fixed 5-second voice clip. | Agreed; implemented |
+| D3 | Maximum duration | Confirm application upload limit and engine limit | 15 seconds maximum for uploaded voice clips. | Agreed; implemented |
+| D4 | Maximum file size | Confirm Streamlit/upload limit | 10 MB maximum per voice upload. | Agreed; implemented |
+| D5 | Compressed audio | Do not claim MP3/M4A until decoder tests pass | Do not claim or process MP3/M4A in the first release; support them only after decoder and fixture tests pass. | Agreed; unsupported formats tested |
+| D6 | Quality failure | Return rejected, quality=low, expression=None | Yes: return status=rejected, quality=low, expression=null for unreliable audio. Use error with expression=null for invalid/unsupported input. | Agreed; implemented |
+| D7 | Confidence | Do not return uncalibrated probabilities | Yes: omit confidence probabilities until calibrated with actor-disjoint validation. | Agreed; implemented |
+| D8 | Input lifecycle | Hagar creates/deletes temporary files; Moustafa only reads | Yes: Hagar's app creates and deletes temporary files; the engine reads the supplied path only. | Agreed; cleanup tested |
+| D9 | Model loading | Load once per process; never train in inference | Yes: load the trusted model once per process; never train during inference. | Agreed; caching tested |
+| D10 | Voice branch | feature/voice-engine recommended | Use the existing `feature/voice-engine` branch for Moustafa's standalone engine. | Agreed; merged |
+| D11 | Streamlit branch | Use Hagar's existing branch when its ref is available | Integrate into Hagar's existing `feature/streamlit-app` branch; keep video and voice calls independent. | Agreed; implemented and tested |
+| D12 | Timing boundary | Measure engine time separately from upload/UI/network time | Record engine-only `processing_time_s` separately from app `total_time_s` (upload/UI plus validation, execution and cleanup). | Agreed; tested |
 
 ## Integration sequence
 
@@ -161,24 +152,26 @@ These names are proposed and must be confirmed before implementation.
 
 ### Step 3 — Hagar integration
 
-- [ ] Hagar passes a unique temporary local path to `analyze_voice`.
-- [ ] Hagar maps engine statuses to user-facing messages.
-- [ ] The Voice result card displays the output as an audio-expression classification, not a diagnosis.
-- [ ] No uncalibrated confidence probability is displayed.
-- [ ] Voice failure does not erase a successful Video result.
-- [ ] Video failure does not erase a successful Voice result.
-- [ ] Temporary media is deleted after success, rejection, exception and cancellation.
+- [x] Hagar passes a unique temporary local path to `analyze_voice`.
+- [x] Hagar maps engine statuses to user-facing messages.
+- [x] The Voice result card displays the output as an audio-expression classification, not a diagnosis.
+- [x] No uncalibrated confidence probability is displayed.
+- [x] Voice failure does not erase a successful Video result.
+- [x] Video failure does not erase a successful Voice result.
+- [x] Temporary media is deleted after success, rejection, exception and cancellation; stale files are swept after interruption/crash.
 
 ### Step 4 — Joint verification
 
-- [ ] Valid WAV smoke test passes on Hagar's environment.
-- [ ] Silent fixture returns `SILENT_AUDIO`.
-- [ ] Short fixture returns `TOO_SHORT`.
-- [ ] Corrupt fixture returns `INVALID_FILE`.
-- [ ] Unsupported format returns `UNSUPPORTED_FORMAT`.
-- [ ] Repeated calls confirm model caching and no training during inference.
-- [ ] Engine time and end-to-end application time are recorded separately.
-- [ ] Any claimed MP3/M4A support has a real decoder test and permitted fixture.
+- [x] A generated valid WAV passes through the real engine via Hagar's app wrapper.
+- [x] The real engine rejects a silent fixture with `SILENT_AUDIO`.
+- [x] A short WAV returns `TOO_SHORT`.
+- [x] A corrupt WAV returns `INVALID_FILE`.
+- [x] MP3 and M4A uploads return `UNSUPPORTED_FORMAT`.
+- [x] Repeated calls confirm one model load; inference does not train.
+- [x] Engine time and app total time are recorded separately.
+- [x] MP3/M4A support is not claimed; decoder/fixture tests are required before enabling either format.
+
+These are automated checks in the shared branch (`64 passed`). The live deployed site and physical-device/browser recording flow have not been re-verified here.
 
 ## Communication and change rules
 
@@ -191,16 +184,16 @@ These names are proposed and must be confirmed before implementation.
 
 ## Handoff package from Moustafa to Hagar
 
-- [ ] Voice branch and commit ID.
-- [ ] `analyze_voice(path)` usage example.
-- [ ] Supported-format and duration matrix.
-- [ ] Error/status definitions.
-- [ ] Model artifact/config/checksum and license/source information.
-- [ ] Runtime dependency versions.
-- [ ] One permitted smoke-test input or fixture instructions.
-- [ ] Unit/integration test results.
-- [ ] Warm/cold timing and memory benchmark.
-- [ ] Known limitations and unsupported claims.
+- [x] Voice branch and commit ID (`feature/voice-engine`, baseline commit `4b3d970`).
+- [x] `analyze_voice(path)` usage example.
+- [x] Supported-format and duration matrix.
+- [x] Error/status definitions.
+- [ ] Model artifact/config/checksum and license/source information (artifact and config checksums are recorded; model license/source provenance still needs to be added).
+- [x] Runtime dependency versions.
+- [x] Reproducible generated WAV smoke-test instructions in `tests/test_voice.py`.
+- [x] Unit/integration test results.
+- [ ] Warm/cold timing and memory benchmark (timing is recorded; memory measurement is missing).
+- [x] Known limitations and unsupported claims.
 
 ## Sign-off
 
@@ -209,6 +202,6 @@ These names are proposed and must be confirmed before implementation.
 | Voice AI and backend support | Moustafa Ibrahim |  |  |
 | Streamlit and shared backend | Hagar |  |  |
 
-**Hagar's decisions (13 December 2026):** D1–D12 are answered above, based on the existing Streamlit branch and its interface contract. The standalone Voice engine and model are now present on `feature/voice-engine`; shared application integration and joint sign-off remain deferred until the two assignments are complete.
+**Hagar's implementation update (13 December 2026):** D1–D12 are answered above. The Voice engine is merged into `feature/streamlit-app`, with automated integration, independence, timing and cleanup checks. Browser/device/deployment verification remains open. Moustafa's confirmation of his handoff and model provenance is still required.
 
-**Current decision:** Standalone Voice work may continue independently for Assignments 1 and 2. Full application integration remains deferred until the assignment work is complete and the open Hagar decisions are confirmed.
+**Current decision:** The WAV-only application integration is complete on the shared feature branch. Assignments 1 and 2, model-provenance documentation, memory benchmarking, target-browser/device verification, deployment synchronization and owner sign-off remain separate follow-up items.
