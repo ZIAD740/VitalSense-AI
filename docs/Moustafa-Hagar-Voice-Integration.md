@@ -167,6 +167,7 @@ These are the agreed current-release names. The app maps them to user-facing mes
 - [x] MP3 and M4A uploads return `UNSUPPORTED_FORMAT`.
 - [x] Repeated calls confirm one model load; inference does not train.
 - [x] Engine time and app total time are recorded separately.
+- [x] An incomplete Live recorder payload produces visible `INVALID_FILE` result states instead of a silent return.
 - [x] MP3/M4A support is not claimed; decoder/fixture tests are required before enabling either format.
 
 These are automated checks in the shared branch (`64 passed`). The live deployed site and physical-device/browser recording flow have not been re-verified here.

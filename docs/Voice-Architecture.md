@@ -2,7 +2,7 @@
 
 **Branch:** `feature/voice-engine`  
 **Owner:** Moustafa Ibrahim — Voice AI and Backend Support  
-**Status:** Standalone Voice baseline implemented; Streamlit integration deferred
+**Status:** Voice baseline integrated in `feature/streamlit-app`; target-browser/device verification pending
 
 ## 1. Purpose
 
@@ -83,8 +83,8 @@ scripts/
 | `features.py` | Resample and extract the frozen 52-feature vector | Implemented |
 | `model.py` | Load trusted fitted SVM once per process | Implemented |
 | `engine.py` | Connect decoding, quality, features and prediction | Implemented |
-| Streamlit application | Capture/upload, user messages and result display | Owned by Hagar; deferred |
-| Shared cleanup layer | Temporary-file lifecycle and deletion | Owned by Hagar; deferred |
+| Streamlit application | Capture/upload, user messages and result display | Integrated by Hagar; browser/device verification pending |
+| Shared cleanup layer | Temporary-file lifecycle and deletion | Integrated and covered by app-layer tests |
 | Model experiments | New features/models and actor-disjoint evaluation | Assignment 2; pending |
 
 ## 5. Input boundary
@@ -189,7 +189,7 @@ The application owns user-facing wording. The engine returns short technical mes
 
 No failure path fabricates an expression.
 
-## 9. Application integration architecture — deferred
+## 9. Application integration architecture — implemented baseline
 
 ```text
 Hagar's Streamlit application
@@ -211,6 +211,8 @@ One workflow must not erase or replace the result of the other workflow.
 
 Hagar owns the temporary-file lifecycle, Streamlit state, result display, cleanup, and end-to-end testing. Moustafa owns Voice decoding, quality handling, features, model inference, engine tests, and Voice benchmarks.
 
+The real Voice engine is loaded by the shared app wrapper when installed. Automated tests cover the real Voice engine through that wrapper, cleanup, and independent Voice/Video result states. The live browser recorder still needs a Chrome/device smoke test.
+
 ## 10. Security and privacy boundaries
 
 - Do not commit raw audio, participant recordings, RAVDESS data or secrets.
@@ -230,6 +232,6 @@ Standalone engine, preprocessing, quality checks, tests, benchmarking and reprod
 
 Actor-disjoint evaluation, feature/model experiments, metrics, confusion analysis and scientific limitations.
 
-### Deferred project track
+### Project integration follow-up
 
-Streamlit integration, shared backend, browser workflow, cleanup verification and final application demonstration.
+Target-browser/device verification, end-to-end latency evidence, final deployment check and project demonstration.

@@ -2,7 +2,7 @@
 
 **Branch:** `feature/voice-engine`  
 **Owner:** Moustafa Ibrahim — Voice AI and Backend Support  
-**Status:** Standalone workflow tested; application workflow deferred
+**Status:** Standalone workflow and app-wrapper integration tested; target-browser live recording check pending
 
 ## 1. Workflow goals
 
@@ -88,7 +88,7 @@ from src.voice import analyze_voice
 result = analyze_voice("recording.wav")
 ```
 
-The engine does not trust the original upload filename beyond the agreed supported format. In the future application workflow, Hagar will create the temporary path.
+The engine does not trust the original upload filename beyond the agreed supported format. In the integrated application workflow, Hagar's app creates the unique temporary path.
 
 ### Step 2 — Validate the file
 
@@ -192,7 +192,7 @@ Latest local measurements:
 
 These measurements are development-environment results, not phone or Streamlit end-to-end results.
 
-## 6. Deferred application workflow
+## 6. Integrated application workflow
 
 ```text
 Hagar captures/uploads audio
@@ -244,22 +244,20 @@ The Voice and Video workflows must be independent:
 6. Select or reject a candidate model based on predefined evidence.
 7. Prepare the evaluation report.
 
-### Later project track — Application integration
+### Project integration — current status
 
-1. Confirm Hagar's final integration contract.
-2. Integrate the Voice engine into Streamlit.
-3. Test temporary-file cleanup.
-4. Test browser-recorded WAV input.
-5. Test independent Video/Voice states.
-6. Measure application-level timing.
-7. Complete final project demonstration.
+1. [x] Confirm the current Voice contract and integrate the engine into Streamlit.
+2. [x] Test temporary-file cleanup and independent Voice/Video states.
+3. [x] Test the real Voice engine through the app wrapper and record app timing separately.
+4. [ ] Verify browser-recorded input on the target Chrome/device.
+5. [ ] Measure end-to-end phone/application timing.
+6. [ ] Complete the final project demonstration.
 
 ## 8. Current blockers and required inputs
 
-No user input is required for the current standalone baseline. For later work, the useful inputs are:
+The shared integration branch is ready for automated use. Remaining inputs for project release are:
 
 - Official Assignment 1 requirements
 - Official Assignment 2 requirements
-- A permitted browser-recorded WAV fixture, if available
-- Hagar's Streamlit integration test environment
+- A target Chrome/device smoke test for the live recording flow
 - Final assignment report format and submission deadline
