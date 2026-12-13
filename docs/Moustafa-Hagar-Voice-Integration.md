@@ -2,7 +2,7 @@
 
 **Project:** VitalSense AI  
 **Purpose:** Coordinate the Voice AI engine with the Streamlit application and shared backend  
-**Status:** Voice engine integrated on `feature/streamlit-app`; automated integration checks pass. Browser/device and deployment validation, missing handoff evidence, and Moustafa's sign-off remain open.
+**Status:** Voice engine integrated on `feature/streamlit-app`; automated integration checks pass. Local Chrome Live video capture works. A browser-recorded Voice result, deployed-site validation, model redistribution policy and Moustafa's sign-off remain open.
 **Owners:** Moustafa Ibrahim — Voice AI and backend support; Hagar — Streamlit and shared backend
 
 ## Current progress
@@ -15,12 +15,12 @@ Moustafa implemented and tested the standalone baseline on `feature/voice-engine
 - [x] The verified model artifact is loaded once per process.
 - [x] No training occurs during inference and no confidence probability is returned.
 - [x] Unit and real-model integration tests pass (`6 passed`).
-- [x] Local benchmark completed: latest run measured approximately `0.761 s` cold inference and `0.017 s` warm mean inference on the development environment.
+- [x] Local benchmark completed: latest handoff run measured approximately `0.912 s` cold inference, `0.025 s` warm mean and `0.033 s` warm p95; peak process RSS was approximately `160,084 kB` (not an isolated model footprint).
 - [x] Hagar confirms D1–D12 and the application lifecycle contract for this release.
 - [x] Streamlit invokes the real Voice engine through the shared temporary-file and result-normalization layer.
 - [x] App-layer checks cover cleanup, workflow independence, timing boundaries, WAV-only validation and real-engine integration.
-- [x] Shared repository test suite passes: `64 passed` using the repository-pinned scikit-learn `1.9.1` and joblib `1.6.0` in an isolated Windows environment.
-- [ ] Verify the deployed site and browser-recorded audio on the target Chrome/device environment.
+- [x] Combined shared-project and video-engine test suite passes: `102 passed` in a clean Windows environment.
+- [ ] Verify a real browser-recorded Voice result and the deployed site on the target Chrome/device environment. Hagar confirmed local Chrome Live video capture works on 13 December 2026.
 
 The standalone Voice work remains on `feature/voice-engine` and is merged into `feature/streamlit-app` for team integration. The benchmark is not an end-to-end phone or Streamlit latency result.
 
@@ -170,7 +170,7 @@ These are the agreed current-release names. The app maps them to user-facing mes
 - [x] An incomplete Live recorder payload produces visible `INVALID_FILE` result states instead of a silent return.
 - [x] MP3/M4A support is not claimed; decoder/fixture tests are required before enabling either format.
 
-These are automated checks in the shared branch (`64 passed`). The live deployed site and physical-device/browser recording flow have not been re-verified here.
+These automated checks pass in the combined integration (`102 passed`, including the Voice/video payload path). Hagar confirmed local Chrome Live video capture works; a real browser-recorded Voice result, the live deployed site and physical-device validation remain open.
 
 ## Communication and change rules
 
@@ -187,11 +187,11 @@ These are automated checks in the shared branch (`64 passed`). The live deployed
 - [x] `analyze_voice(path)` usage example.
 - [x] Supported-format and duration matrix.
 - [x] Error/status definitions.
-- [ ] Model artifact/config/checksum and license/source information (artifact and config checksums are recorded; model license/source provenance still needs to be added).
+- [x] Model artifact/config/checksum and research dataset source/license are recorded in `docs/Voice-Handoff.md`; model artifact redistribution policy still needs confirmation before public deployment.
 - [x] Runtime dependency versions.
 - [x] Reproducible generated WAV smoke-test instructions in `tests/test_voice.py`.
 - [x] Unit/integration test results.
-- [ ] Warm/cold timing and memory benchmark (timing is recorded; memory measurement is missing).
+- [x] Warm/cold timing and process memory benchmark are recorded in `docs/Voice-Handoff.md`; the RSS includes the interpreter and imported ML libraries.
 - [x] Known limitations and unsupported claims.
 
 ## Sign-off
@@ -201,6 +201,6 @@ These are automated checks in the shared branch (`64 passed`). The live deployed
 | Voice AI and backend support | Moustafa Ibrahim |  |  |
 | Streamlit and shared backend | Hagar |  |  |
 
-**Hagar's implementation update (13 December 2026):** D1–D12 are answered above. The Voice engine is merged into `feature/streamlit-app`, with automated integration, independence, timing and cleanup checks. Browser/device/deployment verification remains open. Moustafa's confirmation of his handoff and model provenance is still required.
+**Hagar's implementation update (13 December 2026):** D1–D12 are answered above. The Voice engine is merged into `feature/streamlit-app`, and Ziad's video engine is combined with it on the tested integration branch. The combined suite passed 102 tests; Hagar confirmed local Chrome Live video capture works. A real browser-recorded Voice result and the deployed site remain unverified. Moustafa's confirmation of model redistribution policy and final handoff sign-off is still required.
 
-**Current decision:** The WAV-only application integration is complete on the shared feature branch. Assignments 1 and 2, model-provenance documentation, memory benchmarking, target-browser/device verification, deployment synchronization and owner sign-off remain separate follow-up items.
+**Current decision:** The WAV-only application integration and automated checks are complete on the shared feature branch. Assignments 1 and 2, confirmation of model artifact redistribution policy, a real browser-recorded Voice result, deployed-site verification and owner sign-off remain follow-up items. Do not publish the model until its redistribution policy is confirmed.

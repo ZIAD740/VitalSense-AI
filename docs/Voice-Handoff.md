@@ -3,7 +3,7 @@
 **Owner:** Moustafa Ibrahim — Voice AI and Backend Support  
 **Branch:** `feature/voice-engine`  
 **Consumer:** Hagar's Streamlit/shared-backend branch  
-**Status:** Standalone handoff evidence documented; browser/device sign-off pending
+**Status:** Standalone handoff evidence documented; automated shared-app checks pass. Hagar confirmed local Chrome Live video capture works. Browser-recorded Voice-result and deployed-site sign-off remain pending.
 
 ## 1. Purpose
 
@@ -123,15 +123,14 @@ No uncalibrated confidence probability is returned.
 
 ## 8. Hagar verification checklist
 
-- [ ] Pull the latest `feature/streamlit-app` changes.
-- [ ] Run the shared repository test suite in the application environment.
-- [ ] Upload a valid browser-recorded WAV and confirm a structured Voice result.
-- [ ] Test silent, short and corrupt WAV files.
-- [ ] Test MP3 and M4A rejection without claiming support.
-- [ ] Confirm temporary files are deleted after success, rejection and exception.
-- [ ] Confirm a Voice failure does not remove a successful Video result.
-- [ ] Measure application total time separately from engine `processing_time_s`.
-- [ ] Verify the deployed site and target browser/device recording flow.
+- [x] Pull the latest `feature/streamlit-app` changes (integrated at `a336974`).
+- [x] Run the combined shared-project test suite in a clean Windows environment (`102 passed`).
+- [ ] Upload a valid browser-recorded WAV and confirm a structured Voice result; the local Chrome Live video capture worked, but Hagar has not confirmed its real recorded Voice result.
+- [x] Cover silent, short and corrupt WAV handling in the automated shared-app tests.
+- [x] Cover MP3 and M4A rejection without claiming support in the automated shared-app tests.
+- [x] Cover temporary-file cleanup after success, rejection and engine exceptions in the automated shared-app tests.
+- [x] Cover Voice/Video result independence and separate engine/application timing in the automated shared-app tests.
+- [ ] Verify the deployed site and target browser/device recording flow; the published site has not been changed or checked in this run.
 
 ## 9. Remaining ownership and sign-off
 
@@ -139,9 +138,9 @@ Moustafa owns Voice decoding, quality handling, feature extraction, model infere
 standalone tests and Voice benchmarks. Hagar owns Streamlit capture/upload behavior,
 temporary-file lifecycle, user-facing messages, shared state and deployment verification.
 
-The handoff is technically ready for local integration verification. Final sign-off is
-pending browser/device testing, deployment checks and confirmation of model artifact
-redistribution policy.
+The handoff is technically integrated and automated checks pass. Final sign-off is
+pending a real browser-recorded Voice result, deployed-site verification and confirmation
+of model artifact redistribution policy before any public deployment.
 
 ## 10. Request to Hagar
 
@@ -158,3 +157,10 @@ results in the shared Git work or integration notes. In particular, confirm:
 No Voice code change is required from Hagar for this verification unless a failing test
 identifies a contract or application integration issue. Please include the environment,
 test inputs, pass/fail result and any error details in the response.
+
+### Hagar's verification update — 13 December 2026
+
+- The full shared integration and Ziad's video engine were combined on a local test branch.
+- The combined suite passed 102 tests in a clean Windows environment.
+- Hagar confirmed the local Chrome Live video capture worked. A real browser-recorded Voice result and the deployed site are still unverified.
+- The public deployment remains blocked on the model artifact redistribution policy recorded in Section 4; no public deployment was made.

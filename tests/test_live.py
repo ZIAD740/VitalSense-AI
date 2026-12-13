@@ -78,6 +78,35 @@ def test_live_payload_runs_real_voice_engine(isolated, monkeypatch):
     assert not isolated.exists() or not list(isolated.iterdir())
 
 
+def test_live_payload_runs_ziad_video_and_moustafa_voice_engines(isolated, monkeypatch):
+    import numpy as np
+
+    from src.video import engine as video_engine
+    from src.voice import analyze_voice
+
+    times = np.arange(1200) / 30
+    modulation = 0.004 * np.sin(2 * np.pi * 1.4 * times)
+    skin = np.array([180.0, 130.0, 110.0]) * (
+        1 + modulation[:, None] * [0.33, 0.77, 0.53]
+    )
+    rgb = np.stack([skin, skin * 0.9, skin * 1.05], axis=1)
+    monkeypatch.setattr(video_engine, "decode", lambda _path, _info: (times, rgb, 1 / 30))
+
+    def load(kind):
+        if kind == c.VIDEO:
+            return video_engine.analyze_video, False
+        return analyze_voice, False
+
+    monkeypatch.setattr(engines, "_load", load)
+    results = live.analyse_payload(payload())
+    assert results[c.VIDEO]["status"] == c.SUCCESS
+    assert results[c.VIDEO]["heart_rate_bpm"] == pytest.approx(84, abs=0.2)
+    assert results[c.VOICE]["status"] == c.SUCCESS
+    assert results[c.VOICE]["expression"] in c.EXPRESSIONS
+    assert all(result["raw_media_deleted"] for result in results.values())
+    assert not isolated.exists() or not list(isolated.iterdir())
+
+
 def test_corrupt_base64_is_invalid_file_not_crash():
     rec = live.decode({"id": "x", "video_b64": "%%%not base64", "audio_b64": "@@"})
     results = live.analyse(rec)
