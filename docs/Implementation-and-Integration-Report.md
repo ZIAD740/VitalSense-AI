@@ -13,10 +13,10 @@ That is not the same as finishing Moustafa's model work or validating the produc
 
 | Repository | Purpose | Current state |
 |---|---|---|
-| `ZIAD740/VitalSense-AI`, branch `main` | Shared team project for integrating the app and the team's other components | Updated through `a57b63e` (`Record successful local voice recording verification`). |
+| `ZIAD740/VitalSense-AI`, branch `main` | Shared team project for integrating the app and the team's other components | Contains the integrated app and engines; the full report was first added in `c7a02e3`. |
 | `hagersalem/vitalsense-app`, branch `main` | Hagar's separate Streamlit website/deployment project | GitHub currently shows `754e3f3` (`Remove the demo warning banner`). It is the source configured for the public Streamlit app. |
 
-These are separate repositories with separate purposes. The video engine belongs in the shared team project. Hagar's website repository remains the separate app/deployment copy.
+These are separate repositories with separate purposes. Hagar clarified that the shared repository is the destination for the team's project files; the personal website repository is not the destination for this upload. The video engine and full integration belong in the shared project.
 
 ## Hagar's application work
 
@@ -62,19 +62,18 @@ No new tests were run while preparing this report.
 
 ## GitHub and published website status
 
-- The shared team repository `ZIAD740/VitalSense-AI/main` is already updated through `a57b63e9eef0d1a54cc84057eed16363084ce127`. Its earlier integration commit is `5a4ad74` (`Integrate Ziad video engine and record Hagar handoff checks`).
+- The full report and corrected Voice status were first committed to `ZIAD740/VitalSense-AI/main` in `c7a02e3` (`Document integration report and unfinished voice model`). The integration commits preceding it are `5a4ad74` (`Integrate Ziad video engine and record Hagar handoff checks`) and `a57b63e` (`Record successful local voice recording verification`).
+- A comparison of Hagar's local site candidate against the shared `main` found the app, Voice baseline, model/config, requirements, and other source files already present there. The shared project also has the newer combined Live integration test. The remaining differences are site-specific README/deployment documentation and a stale handoff copy; they do not represent missing app or engine code.
 - The public Streamlit address is [vitalsense-team19.streamlit.app](https://vitalsense-team19.streamlit.app/). The latest browser inspection recorded before this report showed the older demo/placeholder version there; the successful Chrome smoke check was on the local app.
-- Hagar's local website candidate branch includes the app/Voice baseline update, with README status clarified in local commit `2a7ab95`. It has **not** been pushed to GitHub and has **not** changed the live website.
-- The attempted site-repository branch push was rejected by the automatic approval review because that candidate contains Moustafa's unfinished model artifact while redistribution authorization and repository visibility were unresolved. The website repository page identifies it as private, but that does not settle whether the model artifact is ready or licensed for this deployment. No indirect push was made.
-- Pushing an approved commit to `hagersalem/vitalsense-app/main` is what triggers the configured Streamlit redeploy. The current site candidate should stay out of `main` until its model/deployment scope is approved.
+- Hagar's local website candidate branch has not been pushed to GitHub and has not changed the live website. The automatic review rejected that separate-repository push because it included the unfinished Voice artifact with redistribution/visibility unresolved. Hagar clarified that this personal website repository is not the destination for the team's project files, so the candidate does not need to be pushed there.
+- The completed app and engine code is already in the shared repository's `main`; the separate public Streamlit deployment was not changed by the shared-repository push.
 
 ## Remaining checklist
 
 - [ ] Moustafa completes the final voice-model file/work and its required evaluation.
 - [ ] Confirm redistribution permission for the final model artifact.
-- [ ] Decide which completed components belong in Hagar's website repository and which remain only in the shared team project.
 - [ ] Validate the actual video decoder and both workflows on the hosted target, then record browser/device and latency evidence.
-- [ ] After those items are resolved, promote the reviewed website candidate to the deployment repository's `main` and verify the public URL.
+- [ ] Update Hagar's separate website repository only if a website deployment is requested; verify the public URL after that separate deployment.
 
 ## Relevant files
 
