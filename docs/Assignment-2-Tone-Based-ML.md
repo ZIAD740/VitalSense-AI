@@ -11,6 +11,14 @@ Improve the Voice expression model using machine learning on how a person speaks
 without speech-to-text or word detection. The target is Macro F1 `>= 0.70`, evaluated
 without actor leakage.
 
+## Label decision
+
+The project will not use `Depressed` as a prediction label. Depression is a clinical
+condition and cannot be established from one short voice recording. The model will use
+non-clinical vocal-expression labels only. `Neutral` is the closest current class for
+normal talking. New labels such as `Fear` or `Engaged` require suitable labeled training
+data and separate validation before they can be added.
+
 ## Verified baseline
 
 - Dataset: RAVDESS audio-only subset.
