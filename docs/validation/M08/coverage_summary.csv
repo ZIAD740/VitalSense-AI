@@ -1,0 +1,4 @@
+group,subjects,reference_failures,eligible_attempts,video_engine_failures,quality_rejections,valid_estimates,coverage,r2_met,mae_bpm,rmse_bpm,median_ae_bpm,bias_bpm,within_5_bpm,within_10_bpm,r1_met
+all,42,5,37,0,0,37,1.0,True,19.020978977629728,29.442083302449777,4.500726201550336,-17.885198789520814,19,21,False
+development,28,3,25,0,0,25,1.0,True,18.247210697559442,28.425301358347586,7.505766666666716,-16.92631411528227,12,14,False
+heldout,14,2,12,0,0,12,1.0,True,20.63299622777616,31.454991690705977,4.500410655032283,-19.882875194184436,7,7,False
