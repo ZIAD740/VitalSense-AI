@@ -2,7 +2,7 @@
 
 **Project:** VitalSense AI — Video & Voice Health Monitoring  
 **Role:** Voice AI & Backend Support Engineer  
-**Plan status:** Phase 1 analysis and planning; implementation intentionally not started  
+**Plan status:** Standalone Voice baseline implemented; Hagar integration and broader validation pending
 **Prepared:** 13 December 2026
 
 ## Evidence status and reading scope
@@ -531,12 +531,12 @@ Initial engineering targets to confirm with Hagar:
 
 ### Implementation and validation — future work
 
-- [ ] Freeze model artifact/config/checksum and runtime versions.
-- [ ] Create standalone Voice package.
-- [ ] Add process-level model cache.
-- [ ] Implement browser-WAV decoding and baseline features.
-- [ ] Implement quality gates and failure fixtures.
-- [ ] Run standalone smoke/performance tests.
+- [x] Freeze baseline model artifact/config/checksum and runtime versions for the current branch.
+- [x] Create standalone Voice package.
+- [x] Add process-level model cache.
+- [x] Implement browser-WAV decoding and baseline features.
+- [ ] Complete evidence-backed quality thresholds and noise fixtures.
+- [x] Run standalone unit, integration, smoke and performance tests.
 - [ ] Coordinate shared backend integration with Hagar.
 - [ ] Verify cleanup and workflow independence.
 - [ ] Validate MP3 support, if claimed.
@@ -545,6 +545,15 @@ Initial engineering targets to confirm with Hagar:
 - [ ] Freeze final model and actor-disjoint evaluation.
 - [ ] Complete handoff package and release review.
 
-## Decision requested before implementation
+### Current implementation evidence
 
-Approval is needed for the proposed sequence: baseline WAV engine first, quality/error handling second, Hagar integration third, decoder/deployment hardening fourth, and model experiments only after the working baseline is accepted. The next implementation step should start from the latest `main` on the agreed Voice feature branch; no existing team branch should be recreated or overwritten.
+- Model artifact: `models/voice_model.joblib` (SHA-256: `4e08ef27db2ac4a0ede87d51a60c8c8aac0ac3b5ed2af6e79941612c4f332660`).
+- Model configuration: `models/voice_model_config.json` (SHA-256: `d420414e7af0cae446a262e9b1c07333a9f62fccb7bb21f3edcd31cde0211427`).
+- Test resource: local `.venv` created from `requirements.txt`, including NumPy, SciPy, scikit-learn, joblib and pytest.
+- Test result: `6 passed` using a generated 3-second PCM WAV and the real fitted model artifact.
+- Reproducible benchmark: run `.venv/bin/python scripts/benchmark_voice.py`. The latest run measured cold inference approximately `0.761 s`, warm mean approximately `0.017 s`, and warm p95 approximately `0.027 s` over 10 calls. These are local engineering measurements, not a phone or end-to-end application guarantee.
+- Current quality coverage: duration, WAV validity, finite samples, silence and clipping are implemented; evidence-backed noise assessment and MP3/M4A support remain pending.
+
+## Next decision requested
+
+The standalone baseline is complete. Hagar's confirmation is now needed for the remaining integration decisions: final result/error contract, duration and size limits, temporary-file lifecycle, and Streamlit branch coordination. The next implementation step is joint integration testing; no existing team branch should be recreated or overwritten.

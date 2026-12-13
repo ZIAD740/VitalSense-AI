@@ -2,8 +2,24 @@
 
 **Project:** VitalSense AI  
 **Purpose:** Coordinate the Voice AI engine with the Streamlit application and shared backend  
-**Status:** Pending agreement before implementation  
+**Status:** Standalone baseline complete; application integration pending contract agreement
 **Owners:** Moustafa Ibrahim — Voice AI and backend support; Hagar — Streamlit and shared backend
+
+## Current progress
+
+Moustafa has implemented and tested the standalone baseline on `feature/voice-engine` without changing Hagar's application:
+
+- [x] `src.voice.analyze_voice(path)` exists and works independently of Streamlit.
+- [x] Browser-compatible PCM WAV decoding is implemented.
+- [x] The verified 52-feature MFCC/delta pipeline is implemented.
+- [x] The verified model artifact is loaded once per process.
+- [x] No training occurs during inference and no confidence probability is returned.
+- [x] Unit and real-model integration tests pass (`6 passed`).
+- [x] Local benchmark completed: latest run measured approximately `0.761 s` cold inference and `0.017 s` warm mean inference on the development environment.
+- [ ] Hagar confirms the final contract values and application lifecycle behavior.
+- [ ] Streamlit integration and cleanup tests are still pending.
+
+The current implementation and evidence are on the pushed `feature/voice-engine` branch. The benchmark is not an end-to-end phone or Streamlit latency result.
 
 ## How to use this document
 
@@ -17,7 +33,7 @@ Hi Hagar,
 
 I completed the Voice engineering analysis and documented the plan in `docs/Moustafa.md`.
 
-Before I start implementing `src/voice`, I want to confirm the integration contract with you:
+The standalone `src/voice` baseline is now implemented and tested. Before we integrate it into the Streamlit application, I want to confirm the integration contract with you:
 
 1. Should the first release support browser-recorded 16 kHz mono WAV only?
 2. What minimum/maximum audio duration and file size should we use?
@@ -27,7 +43,7 @@ Before I start implementing `src/voice`, I want to confirm the integration contr
 6. Should confidence probabilities remain excluded until calibration is completed?
 7. Is your Streamlit branch available, and should I use `feature/voice-engine` for the Voice implementation?
 
-My proposed first milestone is a standalone WAV baseline engine with cached model loading, no training during inference, honest failure states, and independent tests. After you confirm the contract, I will implement it and provide a smoke-test handoff package.
+The standalone milestone is complete: WAV support, cached model loading, no training during inference, honest failure states, independent tests, and a local benchmark are available on `feature/voice-engine`. After you confirm the contract, we can begin shared integration testing.
 
 ## Proposed integration contract
 
@@ -125,13 +141,13 @@ These names are proposed and must be confirmed before implementation.
 
 ### Step 2 — Standalone Voice baseline
 
-- [ ] Moustafa creates the agreed Voice feature branch from the latest `main`.
-- [ ] Moustafa implements `src/voice` for the first supported WAV format.
-- [ ] The model is loaded once per process.
-- [ ] Inference never trains and never imports Streamlit.
-- [ ] Valid audio returns one of `Neutral`, `Happy`, `Sad`, or `Angry`.
-- [ ] Invalid, silent, short and low-quality audio returns an honest rejection/error.
-- [ ] Moustafa provides a smoke test, model metadata, dependency versions and timing results.
+- [x] Moustafa creates the agreed Voice feature branch from the latest `main`.
+- [x] Moustafa implements `src/voice` for the first supported WAV format.
+- [x] The model is loaded once per process.
+- [x] Inference never trains and never imports Streamlit.
+- [x] Valid audio returns one of `Neutral`, `Happy`, `Sad`, or `Angry`.
+- [x] Invalid, silent, short and low-quality audio returns an honest rejection/error.
+- [x] Moustafa provides a smoke test, model metadata, dependency versions and timing results.
 
 ### Step 3 — Hagar integration
 
