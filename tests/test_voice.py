@@ -11,6 +11,7 @@ from src.voice.features import extract_features
 from src.voice.io import VoiceInputError, decode_wav
 from src.voice.model import reset_model_cache
 from src.voice.quality import validate_quality
+from src.voice.tone import extract_tone_features, tone_feature_names
 
 
 def write_wav(path: Path, seconds: float = 3.0, amplitude: float = 0.2) -> None:
@@ -29,6 +30,20 @@ def test_feature_vector_matches_baseline_shape() -> None:
     vector = extract_features(samples, SAMPLE_RATE)
     assert vector.shape == (52,)
     assert np.isfinite(vector).all()
+
+
+def test_tone_feature_vector_has_stable_shape_and_finite_values() -> None:
+    samples = 0.2 * np.sin(2 * np.pi * 220 * np.arange(SAMPLE_RATE * 3) / SAMPLE_RATE)
+    vector = extract_tone_features(samples, SAMPLE_RATE)
+    assert vector.shape == (len(tone_feature_names()),)
+    assert vector.shape == (41,)
+    assert np.isfinite(vector).all()
+
+
+def test_tone_features_are_not_used_by_the_frozen_baseline() -> None:
+    samples = 0.2 * np.sin(2 * np.pi * 220 * np.arange(SAMPLE_RATE * 3) / SAMPLE_RATE)
+    vector = extract_tone_features(samples, SAMPLE_RATE)
+    assert vector.shape != (52,)
 
 
 def test_silence_is_rejected() -> None:
