@@ -7,7 +7,7 @@
 
 ## Current progress
 
-Moustafa has implemented and tested the standalone baseline on `feature/voice-engine` without changing Hagar's application:
+Moustafa implemented and tested the standalone baseline on `feature/voice-engine`; that code is now merged into Hagar's shared application branch:
 
 - [x] `src.voice.analyze_voice(path)` exists and works independently of Streamlit.
 - [x] Browser-compatible PCM WAV decoding is implemented.
@@ -22,7 +22,7 @@ Moustafa has implemented and tested the standalone baseline on `feature/voice-en
 - [x] Shared repository test suite passes: `64 passed` using the repository-pinned scikit-learn `1.9.1` and joblib `1.6.0` in an isolated Windows environment.
 - [ ] Verify the deployed site and browser-recorded audio on the target Chrome/device environment.
 
-The current implementation and evidence are on the pushed `feature/voice-engine` branch. The benchmark is not an end-to-end phone or Streamlit latency result.
+The standalone Voice work remains on `feature/voice-engine` and is merged into `feature/streamlit-app` for team integration. The benchmark is not an end-to-end phone or Streamlit latency result.
 
 ## Current delivery priority
 
@@ -41,8 +41,6 @@ D1–D12 record the agreed current-release contract and implementation evidence.
 The detailed engineering plan is available in [Moustafa.md](Moustafa.md).
 
 ## Integration outcome
-
-Hi Hagar,
 
 The agreed WAV baseline is integrated into `feature/streamlit-app`. The app owns temporary-file creation and deletion; Voice and Video remain independent; confidence probabilities are not shown. Automated checks cover the integrated path. The live deployed site and target-device recording flow still need a separate smoke check.
 
@@ -100,7 +98,7 @@ Rejected or error result:
 
 The `message` is for technical logs. Hagar owns the user-facing wording and should not display stack traces or private file paths.
 
-### Proposed statuses and error codes
+### Statuses and error codes
 
 | Status | Error code | Meaning |
 |---|---|---|
@@ -114,7 +112,7 @@ The `message` is for technical logs. Hagar owns the user-facing wording and shou
 
 These are the agreed current-release names. The app maps them to user-facing messages without exposing technical details.
 
-## Decisions to confirm
+## Confirmed decisions
 
 | ID | Decision | Proposed default | Hagar's decision | Status |
 |---|---|---|---|---|
